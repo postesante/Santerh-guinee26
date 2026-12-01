@@ -235,7 +235,7 @@ function renderConsultations(data){
  h+='</table>'; if(document.getElementById('consultTable')) document.getElementById('consultTable').innerHTML = keys.length? h : 'Aucun patient encore'; if(document.getElementById('totalJourBox')){ document.getElementById('totalJourBox').innerHTML = `<div class="jour-box">💊 TOTAL MÉDICAMENTS VENDUS AUJOURD'HUI : ${qteJour} médicaments</div><div class="jour-box2">💰 SOMME TOTALE JOURNALIÈRE : ${totalJour.toLocaleString()} GNF</div>`; }
 }
 function filterPatients(){ let q=document.getElementById('searchPatient').value.toLowerCase(); let filtered={}; for(let k in allCons){ let txt=((allCons[k].patient||'')+' '+(allCons[k].diagnostic||'')+' '+(allCons[k].plainte||'')+' '+((allCons[k].village||''))+' '+((allCons[k].tel||''))).toLowerCase(); if(txt.includes(q)) filtered[k]=allCons[k]; } renderConsultations(filtered); }
-  let caisseEntrees={}, caisseSorties={};
+let caisseEntrees={}, caisseSorties={};
 function loadCaisse(){
   document.getElementById('content').innerHTML = `
   <h3>💰 Caisse Journalière</h3>
@@ -615,8 +615,7 @@ function renderAchats(){
   el.innerHTML = keys.length ? h : 'Aucun achat encore';
   if(document.getElementById('aResume')) document.getElementById('aResume').innerHTML = `<div class="total-box">💰 TOTAL ACHATS : ${totalAll.toLocaleString()} GNF</div>`;
 }
-
-// ===== CORRECTION AUTOMATIQUE - SEULE PARTIE CHANGÉE =====
+// ===== CORRECTION SUIVI MOIS - AUTOMATIQUE =====
 let suiviData = {};
 let suiviAuto = {};
 function loadSuiviMois(){
@@ -629,6 +628,7 @@ function loadSuiviMois(){
   <button class="btn btn-blue" onclick="renderSuiviMois()">🔄 ACTUALISER</button>
   <button class="btn btn-green" onclick="window.print()">🖨️ IMPRIMER</button>
   <div id="suiviBox">Chargement...</div>`;
+  db.ref('postes').once('value', snap=>{ postesData = snap.val()||{}; renderSuiviMois(); });
   db.ref('suivi_mois').on('value', s=>{ suiviData = s.val()||{}; renderSuiviMois(); });
   db.ref('consultations').on('value', s=>{ calculerSuiviAuto(s.val()||{}); renderSuiviMois(); });
 }
