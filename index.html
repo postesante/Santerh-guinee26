@@ -235,7 +235,7 @@ function renderConsultations(data){
  h+='</table>'; if(document.getElementById('consultTable')) document.getElementById('consultTable').innerHTML = keys.length? h : 'Aucun patient encore'; if(document.getElementById('totalJourBox')){ document.getElementById('totalJourBox').innerHTML = `<div class="jour-box">💊 TOTAL MÉDICAMENTS VENDUS AUJOURD'HUI : ${qteJour} médicaments</div><div class="jour-box2">💰 SOMME TOTALE JOURNALIÈRE : ${totalJour.toLocaleString()} GNF</div>`; }
 }
 function filterPatients(){ let q=document.getElementById('searchPatient').value.toLowerCase(); let filtered={}; for(let k in allCons){ let txt=((allCons[k].patient||'')+' '+(allCons[k].diagnostic||'')+' '+(allCons[k].plainte||'')+' '+((allCons[k].village||''))+' '+((allCons[k].tel||''))).toLowerCase(); if(txt.includes(q)) filtered[k]=allCons[k]; } renderConsultations(filtered); }
-let caisseEntrees={}, caisseSorties={};
+  let caisseEntrees={}, caisseSorties={};
 function loadCaisse(){
   document.getElementById('content').innerHTML = `
   <h3>💰 Caisse Journalière</h3>
@@ -466,7 +466,6 @@ function saveDepart(){
 }
 function deletePres(k){ if(confirm('Supprimer ce pointage ?')) db.ref('presence_600k/'+k).remove(); }
 let achatsData = {}; let commandesData = {};
-// ===== CORRECTION COMMANDE - ON GARDE TES CHIFFRES =====
 let cmdEdits = {};
 function loadAchats(){
   document.getElementById('content').innerHTML = `
@@ -616,17 +615,40 @@ function renderAchats(){
   el.innerHTML = keys.length ? h : 'Aucun achat encore';
   if(document.getElementById('aResume')) document.getElementById('aResume').innerHTML = `<div class="total-box">💰 TOTAL ACHATS : ${totalAll.toLocaleString()} GNF</div>`;
 }
+
+// ===== CORRECTION AUTOMATIQUE - SEULE PARTIE CHANGÉE =====
 let suiviData = {};
+let suiviAuto = {};
 function loadSuiviMois(){
   let now = new Date(); let moisDefaut = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
   let suiviMois = localStorage.getItem('suivi_mois') || moisDefaut;
   document.getElementById('content').innerHTML = `
   <h3>📅 Médicaments par Jour - Mois</h3>
+  <p style="font-size:13px;margin:0;color:#006644;font-weight:bold">✅ AUTOMATIQUE : Dès que tu enregistres un patient, ça vient ici tout seul.</p>
   <input id="suiviMoisInput" type="month" value="${suiviMois}" onchange="localStorage.setItem('suivi_mois', this.value); renderSuiviMois();">
   <button class="btn btn-blue" onclick="renderSuiviMois()">🔄 ACTUALISER</button>
   <button class="btn btn-green" onclick="window.print()">🖨️ IMPRIMER</button>
   <div id="suiviBox">Chargement...</div>`;
   db.ref('suivi_mois').on('value', s=>{ suiviData = s.val()||{}; renderSuiviMois(); });
+  db.ref('consultations').on('value', s=>{ calculerSuiviAuto(s.val()||{}); renderSuiviMois(); });
+}
+function calculerSuiviAuto(cons){
+  suiviAuto = {};
+  for(let k in cons){
+    let c = cons[k];
+    if(!c.date || !c.meds) continue;
+    let datePart = c.date.split(' ')[0];
+    let p = datePart.split('/');
+    let iso = '';
+    if(p[0].length===4) iso = p[0]+'-'+p[1].padStart(2,'0')+'-'+p[2].padStart(2,'0');
+    else if(parseInt(p[0])>12) iso = p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
+    else iso = p[2]+'-'+p[0].padStart(2,'0')+'-'+p[1].padStart(2,'0');
+    c.meds.forEach(m=>{
+      let keyJour = iso+'_'+m.key;
+      if(!suiviAuto[keyJour]) suiviAuto[keyJour] = 0;
+      suiviAuto[keyJour] += parseInt(m.qte)||0;
+    });
+  }
 }
 function renderSuiviMois(){
   let mois = document.getElementById('suiviMoisInput')?.value || localStorage.getItem('suivi_mois') || new Date().toISOString().slice(0,7);
@@ -642,18 +664,29 @@ function renderSuiviMois(){
     h+=`<tr><td class="nom-med">${med.nom||k}</td>`;
     for(let j=1;j<=nbJours;j++){
       let keyJour = mois+'-'+String(j).padStart(2,'0')+'_'+k;
-      let val = suiviData[keyJour]?.qte || 0;
+      let valAuto = suiviAuto[keyJour] || 0;
+      let valManuel = suiviData[keyJour]?.qte || 0;
+      let val = valAuto + valManuel;
       totalMed += parseInt(val)||0;
-      h+=`<td><input type="number" class="jour-input" value="${val||''}" placeholder="0" onchange="saveSuiviJour('${mois}-${String(j).padStart(2,'0')}_${k}', this.value)"></td>`;
+      let style = valAuto>0 ? 'background:#e8f5e9;font-weight:bold;color:#006644' : '';
+      let titre = valAuto>0 ? 'Automatique depuis patient' : 'Manuel';
+      h+=`<td title="${titre}"><input type="number" class="jour-input" value="${val||''}" placeholder="0" style="${style}" onchange="saveSuiviJour('${mois}-${String(j).padStart(2,'0')}_${k}', this.value, ${valAuto})"></td>`;
     }
     let prix = med.prix||0; let somme = totalMed * prix; grandTotal += totalMed; grandSomme += somme;
     h+=`<td class="total-cell">${totalMed}</td><td>${prix.toLocaleString()}</td><td class="total-cell">${somme.toLocaleString()} GNF</td></tr>`;
   }
   h+='</table></div>';
   h+=`<div class="suivi-total-final">💊 TOTAL MÉDICAMENTS DU MOIS : ${grandTotal} &nbsp; | &nbsp; 💰 SOMME TOTALE : ${grandSomme.toLocaleString()} GNF</div>`;
+  h+=`<p style="font-size:12px;text-align:center">🟩 Vert = venu tout seul depuis Carnet Patient. Blanc = tu peux encore taper à la main.</p>`;
   if(document.getElementById('suiviBox')) document.getElementById('suiviBox').innerHTML = h;
 }
-function saveSuiviJour(key, val){ let q = parseInt(val)||0; if(q===0){ db.ref('suivi_mois/'+key).remove(); } else { db.ref('suivi_mois/'+key).set({qte:q, date:new Date().toLocaleString()}); } }
+function saveSuiviJour(key, val, valAuto){
+  let qTotal = parseInt(val)||0;
+  let auto = parseInt(valAuto)||0;
+  let qManuel = qTotal - auto;
+  if(qManuel<0) qManuel = 0;
+  if(qManuel===0){ db.ref('suivi_mois/'+key).remove(); } else { db.ref('suivi_mois/'+key).set({qte:qManuel, date:new Date().toLocaleString()}); }
+}
 </script>
 </body>
 </html>
