@@ -277,14 +277,14 @@ function loadRapport(){
   <div id="rapportBox">Chargement...</div>`;
   renderRapport();
 }
+// CORRECTION DATE GUINEE : JOUR/MOIS/ANNEE
 function isInMois(dateStr, mois){
   if(!dateStr) return false;
   let d = null;
   if(dateStr.includes('/')){
     let parts = dateStr.split(' ')[0].split('/');
     if(parts[0].length===4){ d = new Date(parts[0], parseInt(parts[1])-1, parseInt(parts[2])); }
-    else if(parseInt(parts[0])>12){ d = new Date(parts[2], parseInt(parts[1])-1, parseInt(parts[0])); }
-    else { d = new Date(parts[2], parseInt(parts[0])-1, parseInt(parts[1])); }
+    else { d = new Date(parts[2], parseInt(parts[1])-1, parseInt(parts[0])); }
   } else if(dateStr.includes('-')){ d = new Date(dateStr.split(' ')[0]); } else { return false; }
   if(isNaN(d)) return false;
   let m = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
@@ -615,7 +615,7 @@ function renderAchats(){
   el.innerHTML = keys.length ? h : 'Aucun achat encore';
   if(document.getElementById('aResume')) document.getElementById('aResume').innerHTML = `<div class="total-box">💰 TOTAL ACHATS : ${totalAll.toLocaleString()} GNF</div>`;
 }
-// ===== CORRECTION SUIVI MOIS - AUTOMATIQUE =====
+// ===== CORRECTION SUIVI MOIS - AUTOMATIQUE + DATE GUINEE =====
 let suiviData = {};
 let suiviAuto = {};
 function loadSuiviMois(){
@@ -640,9 +640,9 @@ function calculerSuiviAuto(cons){
     let datePart = c.date.split(' ')[0];
     let p = datePart.split('/');
     let iso = '';
+    // GUINEE : JOUR/MOIS/ANNEE ex: 01/12/2026 = 1 Decembre
     if(p[0].length===4) iso = p[0]+'-'+p[1].padStart(2,'0')+'-'+p[2].padStart(2,'0');
-    else if(parseInt(p[0])>12) iso = p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
-    else iso = p[2]+'-'+p[0].padStart(2,'0')+'-'+p[1].padStart(2,'0');
+    else iso = p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
     c.meds.forEach(m=>{
       let keyJour = iso+'_'+m.key;
       if(!suiviAuto[keyJour]) suiviAuto[keyJour] = 0;
