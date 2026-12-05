@@ -277,7 +277,6 @@ function loadRapport(){
   <div id="rapportBox">Chargement...</div>`;
   renderRapport();
 }
-// CORRECTION DATE GUINEE : JOUR/MOIS/ANNEE
 function isInMois(dateStr, mois){
   if(!dateStr) return false;
   let d = null;
@@ -504,6 +503,12 @@ function loadAchats(){
   db.ref('achats_fournisseur').on('value', s=>{ achatsData = s.val()||{}; renderAchats(); });
   db.ref('commandes_fournisseur').on('value', s=>{ commandesData = s.val()||{}; renderCommandesEnAttente(); });
 }
+function fillAchatSelect(){
+  let sel = document.getElementById('aMed'); if(!sel) return;
+  let h = '<option value="">Choisir médicament à acheter...</option>';
+  for(let k in postesData){ h += `<option value="${k}">${postesData[k].nom||k} (stock:${postesData[k].quantite||0})</option>`; }
+  sel.innerHTML = h;
+}
 function renderCommandesAuto(){
   let el = document.getElementById('cmdAutoList'); if(!el) return;
   document.querySelectorAll('.cmdQte').forEach(inp=>{
@@ -567,101 +572,108 @@ function renderCommandesEnAttente(){
   let el = document.getElementById('cmdEnAttente'); if(!el) return;
   let keys = Object.keys(commandesData);
   if(!keys.length){ el.innerHTML=''; return; }
-  let h = '<div class="total-box" style="background:#fff3cd">⏳ COMMANDES EN ATTENTE : '+keys.length+'</div><table><tr><th>Date</th><th>Fournisseur</th><th>Médicament</th><th>Qté</th><th>Prix Achat Unitaire</th><th>Total</th><th>Action</th></tr>';
-  keys.reverse().forEach(k=>{
-    let c = commandesData[k];
-    let prixAff = c.prixAchat ? c.prixAchat.toLocaleString()+' GNF' : '-';
-    let totalAff = c.total ? c.total.toLocaleString()+' GNF' : ((c.qte||0)*(c.prixAchat||0)).toLocaleString()+' GNF';
-    h += `<tr><td>${c.date}</td><td><b>${c.fournisseur}</b><br><small>${c.telFour||''}</small></td><td><b>${c.medNom}</b></td><td><b style="font-size:16px">${c.qte}</b></td><td>${prixAff}</td><td><b>${totalAff}</b></td><td><button class="btn btn-green" style="padding:6px" onclick="recevoirCommande('${k}')">✅ Reçu</button> <button class="btn btn-red" style="padding:6px" onclick="annulerCommande('${k}')">X Annuler</button></td></tr>`;
-  });
-  h+='</table>';
-  el.innerHTML=h;
+  let h = '<h4>📦 Commandes En Attente</h4><table><tr><th>Médicament</th><th>Fournisseur</th><th>Qté</th><th>Prix Achat</th><th>Total</th><th>Date</th><th>Action</th></tr>';
+  let totalAtt = 0;
+  for(let k of keys.reverse()){
+    let c = commandesData[k]; totalAtt += parseInt(c.total)||0;
+    h += `<tr><td><b>${c.medNom||''}</b></td><td>${c.fournisseur||''}<br><small>${c.telFour||''}</small></td><td>${c.qte||0}</td><td>${(parseInt(c.prixAchat)||0).toLocaleString()}</td><td><b>${(parseInt(c.total)||0).toLocaleString()} GNF</b></td><td>${c.date||''}</td><td><button class="btn btn-green" style="padding:6px" onclick="recevoirCommande('${k}')">✅ Reçu</button> <button class="btn btn-red" style="padding:6px" onclick="db.ref('commandes_fournisseur/${k}').remove()">X</button></td></tr>`;
+  }
+  h += '</table><div class="total-box">Total en attente : '+totalAtt.toLocaleString()+' GNF</div>';
+  el.innerHTML = h;
 }
 function recevoirCommande(k){
   let c = commandesData[k]; if(!c) return;
-  if(!confirm('Tu as bien reçu '+c.qte+' x '+c.medNom+' de '+c.fournisseur+' ? Ça va entrer dans ton Stock.')) return;
+  if(!confirm('Tu as reçu '+c.medNom+' x '+c.qte+' ? Ça va entrer dans le stock.')) return;
   let cur = postesData[c.medKey]?.quantite||0;
   db.ref('postes/'+c.medKey+'/quantite').set(cur + (parseInt(c.qte)||0));
   db.ref('postes/'+c.medKey+'/prixAchat').set(parseInt(c.prixAchat)||0);
-  db.ref('achats_fournisseur').push({fournisseur:c.fournisseur, telFour:c.telFour||'', medKey:c.medKey, medNom:c.medNom, qte:c.qte, prixAchat:c.prixAchat, total:c.total, date:new Date().toLocaleString(), note:'Depuis Commande En Attente'});
   db.ref('commandes_fournisseur/'+k).remove();
-  alert('✅ Reçu ! '+c.qte+' x '+c.medNom+' entré dans Stock.');
+  alert('✅ Reçu ! Stock augmenté.');
 }
-function annulerCommande(k){ if(confirm('Annuler cette commande ?')) db.ref('commandes_fournisseur/'+k).remove(); }
-function fillAchatSelect(){ let sel=document.getElementById('aMed'); if(!sel) return; let html='<option value="">Choisir médicament à acheter...</option>'; for(let k in postesData){ html+=`<option value="${k}">${postesData[k].nom||k} (stock:${postesData[k].quantite||0})</option>`; } sel.innerHTML=html; }
 function saveAchat(){
-  let four=document.getElementById('aFournisseur').value.trim(); let telF=document.getElementById('aTelFour').value.trim(); let medKey=document.getElementById('aMed').value; let qte=parseInt(document.getElementById('aQte').value)||0; let prixAchat=parseInt(document.getElementById('aPrixAchat').value)||0; let prixVente=parseInt(document.getElementById('aPrixVente').value)||0; let dateExp=document.getElementById('aDateExpire').value||''; let note=document.getElementById('aNote').value||'';
+  let four = document.getElementById('aFournisseur').value.trim();
+  let telF = document.getElementById('aTelFour').value.trim();
+  let medKey = document.getElementById('aMed').value;
+  let qte = parseInt(document.getElementById('aQte').value)||0;
+  let prixAchat = parseInt(document.getElementById('aPrixAchat').value)||0;
+  let prixVente = parseInt(document.getElementById('aPrixVente').value)||0;
+  let dateExp = document.getElementById('aDateExpire').value||'';
+  let note = document.getElementById('aNote').value||'';
   if(!four) return alert('Mets le Fournisseur');
   if(!medKey) return alert('Choisis le médicament');
-  if(!qte) return alert('Mets la Quantité');
-  if(!prixAchat) return alert('Mets le Prix d\'achat');
+  if(!qte) return alert('Mets la quantité');
   let medNom = postesData[medKey]?.nom||medKey;
   let total = qte * prixAchat;
+  db.ref('achats_fournisseur').push({fournisseur:four, telFour:telF, medKey:medKey, medNom:medNom, qte:qte, prixAchat:prixAchat, prixVente:prixVente, total:total, expiration:dateExp, note:note, date:new Date().toLocaleString()});
   let cur = postesData[medKey]?.quantite||0;
-  db.ref('postes/'+medKey+'/quantite').set(cur + qte);
-  if(prixVente) db.ref('postes/'+medKey+'/prix').set(prixVente);
-  db.ref('postes/'+medKey+'/prixAchat').set(prixAchat);
-  if(dateExp) db.ref('postes/'+medKey+'/expiration').set(dateExp);
-  db.ref('achats_fournisseur').push({fournisseur:four, telFour:telF, medKey:medKey, medNom:medNom, qte:qte, prixAchat:prixAchat, total:total, date:new Date().toLocaleString(), note:note});
-  document.getElementById('aQte').value=''; document.getElementById('aPrixAchat').value=''; document.getElementById('aPrixVente').value=''; document.getElementById('aDateExpire').value=''; document.getElementById('aNote').value='';
-  alert('✅ ACHAT ENREGISTRÉ Chef !\n'+qte+' x '+medNom+' entré dans Stock.\nTotal : '+total.toLocaleString()+' GNF');
+  let upd = { quantite: cur + qte };
+  if(prixVente) upd.prix = prixVente;
+  if(prixAchat) upd.prixAchat = prixAchat;
+  if(dateExp) upd.expiration = dateExp;
+  db.ref('postes/'+medKey).update(upd);
+  alert('✅ Achat enregistré ! '+medNom+' +'+qte+' entré dans le stock.');
+  document.getElementById('aQte').value=''; document.getElementById('aPrixAchat').value=''; document.getElementById('aPrixVente').value=''; document.getElementById('aNote').value='';
 }
 function renderAchats(){
-  let el=document.getElementById('aList'); if(!el) return;
-  let q=(document.getElementById('aSearch')?.value||'').toLowerCase();
-  let keys=Object.keys(achatsData).reverse(); let h='<table><tr><th>Date</th><th>Fournisseur</th><th>Médicament</th><th>Qté</th><th>Prix Achat</th><th>Total</th><th>Note</th></tr>'; let totalAll=0;
-  for(let k of keys){ let a=achatsData[k]; let txt=((a.fournisseur||'')+' '+(a.medNom||'')+' '+(a.note||'')).toLowerCase(); if(q && !txt.includes(q)) continue; let tot=parseInt(a.total)||((parseInt(a.qte)||0)*(parseInt(a.prixAchat)||0)); totalAll+=tot; h+=`<tr><td>${a.date}</td><td><b>${a.fournisseur}</b><br><small>${a.telFour||''}</small></td><td>${a.medNom}</td><td><b>${a.qte}</b></td><td>${(parseInt(a.prixAchat)||0).toLocaleString()} GNF</td><td><b>${tot.toLocaleString()} GNF</b></td><td>${a.note||'-'}</td></tr>`; }
-  h+='</table>';
-  el.innerHTML = keys.length ? h : 'Aucun achat encore';
-  if(document.getElementById('aResume')) document.getElementById('aResume').innerHTML = `<div class="total-box">💰 TOTAL ACHATS : ${totalAll.toLocaleString()} GNF</div>`;
+  let el = document.getElementById('aList'); if(!el) return;
+  let q = (document.getElementById('aSearch')?.value||'').toLowerCase();
+  let h = '<table><tr><th>Date</th><th>Fournisseur</th><th>Médicament</th><th>Qté</th><th>Prix Achat</th><th>Total</th><th>Note</th></tr>';
+  let totalAll = 0; let nb = 0;
+  for(let k of Object.keys(achatsData).reverse()){
+    let a = achatsData[k];
+    let txt = ((a.fournisseur||'')+' '+(a.medNom||'')).toLowerCase();
+    if(q && !txt.includes(q)) continue;
+    nb++; totalAll += parseInt(a.total)||0;
+    h += `<tr><td>${a.date||''}</td><td><b>${a.fournisseur||''}</b><br><small>${a.telFour||''}</small></td><td>${a.medNom||''}</td><td>${a.qte||0}</td><td>${(parseInt(a.prixAchat)||0).toLocaleString()}</td><td><b>${(parseInt(a.total)||0).toLocaleString()} GNF</b></td><td>${a.note||''}</td></tr>`;
+  }
+  h += '</table>';
+  el.innerHTML = nb ? h : 'Aucun achat encore';
+  if(document.getElementById('aResume')) document.getElementById('aResume').innerHTML = `<div class="total-box">🛒 Total Achats : ${totalAll.toLocaleString()} GNF (${nb} achats)</div>`;
 }
-// ===== CORRECTION SUIVI MOIS - AUTOMATIQUE + DATE GUINEE =====
+let suiviMoisActuel = new Date().toISOString().slice(0,7);
 let suiviData = {};
 let suiviAuto = {};
 function loadSuiviMois(){
-  let now = new Date(); let moisDefaut = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
-  let suiviMois = localStorage.getItem('suivi_mois') || moisDefaut;
+  let now = new Date();
+  let defaut = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  if(!suiviMoisActuel) suiviMoisActuel = defaut;
   document.getElementById('content').innerHTML = `
   <h3>📅 Médicaments par Jour - Mois</h3>
-  <p style="font-size:13px;margin:0;color:#006644;font-weight:bold">✅ AUTOMATIQUE : Dès que tu enregistres un patient, ça vient ici tout seul.</p>
-  <input id="suiviMoisInput" type="month" value="${suiviMois}" onchange="localStorage.setItem('suivi_mois', this.value); renderSuiviMois();">
-  <button class="btn btn-blue" onclick="renderSuiviMois()">🔄 ACTUALISER</button>
-  <button class="btn btn-green" onclick="window.print()">🖨️ IMPRIMER</button>
-  <div id="suiviBox">Chargement...</div>`;
-  db.ref('postes').once('value', snap=>{ postesData = snap.val()||{}; renderSuiviMois(); });
+  <label style="font-size:13px;font-weight:bold">Choisis le mois :</label>
+  <input id="suiviMoisInput" type="month" value="${suiviMoisActuel}" onchange="suiviMoisActuel=this.value; renderSuiviMois();">
+  <p style="font-size:13px;margin:0">Tu tapes chaque jour ce que tu as vendu. Ça se sauvegarde tout seul.</p>
+  <div id="suiviBox">Chargement...</div>
+  <button class="btn btn-green" onclick="window.print()">🖨️ IMPRIMER</button>`;
   db.ref('suivi_mois').on('value', s=>{ suiviData = s.val()||{}; renderSuiviMois(); });
-  db.ref('consultations').on('value', s=>{ calculerSuiviAuto(s.val()||{}); renderSuiviMois(); });
-}
-function calculerSuiviAuto(cons){
-  suiviAuto = {};
-  for(let k in cons){
-    let c = cons[k];
-    if(!c.date || !c.meds) continue;
-    let datePart = c.date.split(' ')[0];
-    let p = datePart.split('/');
-    let iso = '';
-    // GUINEE : JOUR/MOIS/ANNEE ex: 01/12/2026 = 1 Decembre
-    if(p[0].length===4) iso = p[0]+'-'+p[1].padStart(2,'0')+'-'+p[2].padStart(2,'0');
-    else iso = p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
-    c.meds.forEach(m=>{
-      let keyJour = iso+'_'+m.key;
-      if(!suiviAuto[keyJour]) suiviAuto[keyJour] = 0;
-      suiviAuto[keyJour] += parseInt(m.qte)||0;
-    });
-  }
+  db.ref('consultations').on('value', s=>{
+    let cons = s.val()||{}; suiviAuto = {};
+    for(let k in cons){
+      let c = cons[k]; if(!c.date || !c.meds) continue;
+      let parts = c.date.split(' ')[0].split('/');
+      if(parts.length!==3) continue;
+      let jourISO = parts[2]+'-'+parts[1].padStart(2,'0')+'-'+parts[0].padStart(2,'0');
+      if(!jourISO.startsWith(suiviMoisActuel)) continue;
+      c.meds.forEach(m=>{ let keyJour = jourISO+'_'+m.key; suiviAuto[keyJour] = (suiviAuto[keyJour]||0) + (parseInt(m.qte)||0); });
+    }
+    renderSuiviMois();
+  });
+  db.ref('postes').once('value', s=>{ postesData = s.val()||{}; renderSuiviMois(); });
 }
 function renderSuiviMois(){
-  let mois = document.getElementById('suiviMoisInput')?.value || localStorage.getItem('suivi_mois') || new Date().toISOString().slice(0,7);
-  let parts = mois.split('-'); let annee = parseInt(parts[0]); let m = parseInt(parts[1]);
+  let mois = suiviMoisActuel;
+  let parts = mois.split('-');
+  let annee = parseInt(parts[0]); let m = parseInt(parts[1]);
   let nbJours = new Date(annee, m, 0).getDate();
   let nomsMois = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
   let h = `<div class="total-box">📅 ${nomsMois[m-1]} ${annee} - ${nbJours} jours</div><div class="suivi-wrap"><table class="suivi-table"><tr><th>Médicament</th>`;
   for(let j=1;j<=nbJours;j++){ h+=`<th>${j}</th>`; }
   h+=`<th>TOTAL</th><th>PRIX</th><th>SOMME</th></tr>`;
   let grandTotal = 0; let grandSomme = 0;
+  let numeroOrdre = 0;
   for(let k in postesData){
+    numeroOrdre++;
     let med = postesData[k]; let totalMed = 0;
-    h+=`<tr><td class="nom-med">${med.nom||k}</td>`;
+    h+=`<tr><td class="nom-med">${numeroOrdre}. ${med.nom||k}</td>`;
     for(let j=1;j<=nbJours;j++){
       let keyJour = mois+'-'+String(j).padStart(2,'0')+'_'+k;
       let valAuto = suiviAuto[keyJour] || 0;
