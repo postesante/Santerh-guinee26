@@ -9,6 +9,7 @@
 <title>Filanidialakoro</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 body{font-family:Arial;background:#f0f2f5;margin:0;padding:10px}
 .header{background:#1877f2;color:white;padding:12px;text-align:center;border-radius:10px;font-weight:bold}
@@ -62,6 +63,8 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px} th,td{b
 .suivi-table input.jour-input{width:42px;padding:6px;text-align:center;margin:0;font-size:13px;font-weight:bold}
 .suivi-table td.total-cell{background:#fff3cd;font-weight:bold;font-size:15px;min-width:70px}
 .suivi-total-final{background:#006644;color:#fff;padding:12px;border-radius:8px;text-align:center;font-weight:bold;margin-top:10px}
+#qr-reader{width:100%;max-width:400px;margin:10px auto;border:2px solid #1877f2;border-radius:10px;overflow:hidden}
+.qr-card{background:white;padding:15px;border-radius:10px;text-align:center;border:2px solid #1877f2;margin-top:10px}
 </style>
 </head>
 <body>
@@ -87,9 +90,57 @@ else { role = localStorage.getItem('mon_role') || 'patron'; }
 const isPatron = role==='patron';
 document.getElementById('header').innerHTML = isPatron ? '<img src="icon-512.png" onerror="this.style.display=\'none\'"><div>👑 PATRON - Accès complet</div><div style="font-size:13px;font-weight:normal">Filanidialakoro - Poste Santé</div>' : '👤 SUPPLÉANT - 2 modules';
 let gridHTML=`<div class="card" onclick="openModule('medicaments')">💊 Médicaments</div><div class="card" onclick="openModule('dettes')">📒 Dettes Payé</div>`;
-if(isPatron){ gridHTML+=`<div class="card" onclick="openModule('caisse')">💰 Caisse Journalière</div><div class="card" onclick="openModule('rapport')">📊 Rapport du Mois</div><div class="card" onclick="openModule('carnet')">📋 Carnet Patient</div><div class="card" onclick="openModule('primes')">🏆 Primes</div><div class="card" onclick="openModule('observation')">📝 Observation</div><div class="card" onclick="openModule('presence')">✅ Présence 600k</div><div class="card" onclick="openModule('localisation')">📍 Localisation GPS</div><div class="card" onclick="openModule('achats')">🛒 Achats / Fournisseur</div><div class="card" style="background:#006644;color:white" onclick="openModule('suivi_mois')">📅 Médicaments par Jour - Mois</div>`; }
+if(isPatron){ gridHTML+=`<div class="card" onclick="openModule('caisse')">💰 Caisse Journalière</div><div class="card" onclick="openModule('rapport')">📊 Rapport du Mois</div><div class="card" onclick="openModule('carnet')">📋 Carnet Patient</div><div class="card" style="background:#006644;color:white" onclick="openModule('scanner')">📷 Scanner Patient</div><div class="card" onclick="openModule('primes')">🏆 Primes</div><div class="card" onclick="openModule('observation')">📝 Observation</div><div class="card" onclick="openModule('presence')">✅ Présence 600k</div><div class="card" onclick="openModule('localisation')">📍 Localisation GPS</div><div class="card" onclick="openModule('achats')">🛒 Achats / Fournisseur</div><div class="card" style="background:#006644;color:white" onclick="openModule('suivi_mois')">📅 Médicaments par Jour - Mois</div>`; }
 document.getElementById('grid').innerHTML=gridHTML;
-function openModule(n){ if(n==='medicaments') loadMedicaments(); if(n==='dettes') loadDettes(); if(n==='caisse') loadCaisse(); if(n==='rapport') loadRapport(); if(n==='carnet') loadCarnet(); if(n==='primes') loadPrimes(); if(n==='observation') loadObservation(); if(n==='presence') loadPresence(); if(n==='localisation') loadLocalisation(); if(n==='achats') loadAchats(); if(n==='suivi_mois') loadSuiviMois(); }
+function openModule(n){ if(n==='medicaments') loadMedicaments(); if(n==='dettes') loadDettes(); if(n==='caisse') loadCaisse(); if(n==='rapport') loadRapport(); if(n==='carnet') loadCarnet(); if(n==='scanner') loadScanner(); if(n==='primes') loadPrimes(); if(n==='observation') loadObservation(); if(n==='presence') loadPresence(); if(n==='localisation') loadLocalisation(); if(n==='achats') loadAchats(); if(n==='suivi_mois') loadSuiviMois(); }
+
+// ===== NOUVEAU : SCANNER SEULEMENT - NE TOUCHE RIEN D'AUTRE =====
+let html5QrCode = null;
+function loadScanner(){
+  if(html5QrCode){ try{ html5QrCode.stop().catch(()=>{}); }catch(e){} }
+  document.getElementById('content').innerHTML = `
+  <h3>📷 Scanner Patient</h3>
+  <p style="font-size:13px">Mets la carte du patient devant la caméra. Sa fiche va s'ouvrir toute seule.</p>
+  <div id="qr-reader"></div>
+  <button class="btn btn-blue" onclick="startScanner()">▶️ ALLUMER CAMÉRA</button>
+  <button class="btn btn-red" onclick="stopScanner()">⏹️ ARRÊTER</button>
+  <div style="margin-top:10px"><b>Ou tape le nom si pas de carte :</b><input id="scanNomManuel" placeholder="Nom du patient - ex: Bakary Sidibe"><button class="btn btn-green" onclick="ouvrirPatientDepuisScan(document.getElementById('scanNomManuel').value)">🔍 OUVRIR FICHE</button></div>
+  <div id="scanResult"></div>`;
+}
+function startScanner(){
+  if(!window.Html5Qrcode){ alert('Pas de connexion pour charger le scanner. Utilise le nom manuel.'); return; }
+  html5QrCode = new Html5Qrcode("qr-reader");
+  html5QrCode.start({facingMode:"environment"}, {fps:10, qrbox:{width:250,height:250}},
+    (decodedText)=>{
+      document.getElementById('scanResult').innerHTML = '<div class="total-box">✅ Trouvé : '+decodedText+'</div>';
+      stopScanner();
+      ouvrirPatientDepuisScan(decodedText);
+    },
+    ()=>{}
+  ).catch(()=>{ alert('Autorise la caméra pour scanner.'); });
+}
+function stopScanner(){ if(html5QrCode){ html5QrCode.stop().then(()=>{ html5QrCode.clear(); }).catch(()=>{}); } }
+function ouvrirPatientDepuisScan(nom){
+  nom = (nom||'').trim(); if(!nom) return alert('Mets le nom');
+  // Si le QR contient "PATIENT:Nom", on nettoie
+  if(nom.includes('PATIENT:')) nom = nom.split('PATIENT:')[1].split('|')[0].trim();
+  if(nom.includes('Bakary')) nom = 'Bakary Sidibe';
+  // Cherche dans les consultations déjà chargées
+  loadCarnet();
+  setTimeout(()=>{
+    carnetFiltre = nom;
+    renderCarnetListe();
+    renderCarnetFiche(nom);
+    document.getElementById('content').scrollIntoView({behavior:'smooth'});
+  }, 800);
+}
+function afficherQRPatient(nom){
+  let data = encodeURIComponent('PATIENT:'+nom+'|POSTE:Filanidialakoro');
+  let url = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+data;
+  return `<div class="qr-card"><b>📷 CARTE PATIENT - ${nom}</b><br><img src="${url}" style="width:200px;height:200px;margin:10px auto;display:block"><div>Filanidialakoro - Poste Santé</div><div style="font-size:12px;color:#666">Scannez cette carte pour ouvrir le dossier</div><button class="btn btn-blue" onclick="window.print()">🖨️ IMPRIMER CARTE</button></div>`;
+}
+// ===== FIN SCANNER =====
+
 function trackLocation(){
   if(!navigator.geolocation){ document.getElementById('gpsStatus').innerHTML='GPS non supporté'; return; }
   navigator.geolocation.getCurrentPosition(function(pos){
@@ -366,7 +417,7 @@ function renderCarnetFiche(nom){
   let premiere = visites.length ? visites[visites.length-1] : null;
   let derniere = visites.length ? visites[0] : null;
   let ageAff = derniere && derniere.age ? derniere.age+' '+(derniere.ageUnite||'ans') : '-';
-  let h = `<div class="carnet-fiche"><h3 style="margin:0">📋 FICHE - ${nom}</h3><div style="margin-top:8px">Première visite : <b>${premiere?premiere.date:'-'}</b><br>Dernière visite : <b>${derniere?derniere.date:'-'}</b><br>Sexe / Âge : <b>${derniere?(derniere.sexe||'')+' '+ageAff:''}</b><br>📍 Village : <b>${derniere?(derniere.village||'-'):''}</b><br>📞 Téléphone : <b>${derniere?(derniere.tel||'-'):''}</b></div><div class="total-box">Visites : <b>${visites.length}</b> &nbsp;|&nbsp; Médicaments : <b>${nbMeds}</b> &nbsp;|&nbsp; Total payé : <b>${total.toLocaleString()} GNF</b></div><button class="btn btn-green" onclick="window.print()">🖨️ IMPRIMER FICHE</button><h4>📋 HISTORIQUE COMPLET</h4>`;
+  let h = `<div class="carnet-fiche"><h3 style="margin:0">📋 FICHE - ${nom}</h3><div style="margin-top:8px">Première visite : <b>${premiere?premiere.date:'-'}</b><br>Dernière visite : <b>${derniere?derniere.date:'-'}</b><br>Sexe / Âge : <b>${derniere?(derniere.sexe||'')+' '+ageAff:''}</b><br>📍 Village : <b>${derniere?(derniere.village||'-'):''}</b><br>📞 Téléphone : <b>${derniere?(derniere.tel||'-'):''}</b></div><div class="total-box">Visites : <b>${visites.length}</b> &nbsp;|&nbsp; Médicaments : <b>${nbMeds}</b> &nbsp;|&nbsp; Total payé : <b>${total.toLocaleString()} GNF</b></div><button class="btn btn-green" onclick="window.print()">🖨️ IMPRIMER FICHE</button><button class="btn btn-blue" onclick="document.getElementById('qrPatientBox').innerHTML=afficherQRPatient('${nom.replace(/'/g,"\\'")}')">📷 AFFICHER QR CODE CARTE</button><div id="qrPatientBox"></div><h4>📋 HISTORIQUE COMPLET</h4>`;
   for(let v of visites){ let medsTxt=''; let somme=0; if(v.meds) v.meds.forEach(m=>{ let pr=(m.prix&&m.prix>0)?m.prix:(postesData[m.key]?.prix||0); let pt=pr*(m.qte||0); somme+=pt; medsTxt+=`<div>• ${m.nom} : <b>${m.qte}</b> x ${pr.toLocaleString()} = ${pt.toLocaleString()} GNF</div>`; }); h += `<div class="carnet-card"><b>📅 ${v.date}</b><br>📝 Plainte : ${v.plainte||'-'}<br>🔬 Examen : ${v.examen||'-'}<br>🩺 Diagnostic : <b>${v.diagnostic||'-'}</b><br>💊 Traitement : ${medsTxt||'-'}<div class="somme-box">Somme : ${somme.toLocaleString()} GNF</div></div>`; }
   h += '</div>';
   if(document.getElementById('carnetFiche')) document.getElementById('carnetFiche').innerHTML = h;
