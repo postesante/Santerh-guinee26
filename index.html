@@ -59,6 +59,8 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px} th,td{b
 .qr-card{background:white;padding:14px;border-radius:10px;text-align:center;border:2px dashed #1877f2;margin:10px 0}
 .qr-card #qrPatientCode{display:flex;justify-content:center;margin:8px 0}
 .qr-card #qrPatientCode img{width:160px !important;height:160px !important}
+.qr-card #qrRapportCode{display:flex;justify-content:center;margin:8px 0}
+.qr-card #qrRapportCode img{width:160px !important;height:160px !important}
 .suivi-wrap{overflow-x:auto}
 .suivi-table{font-size:12px;min-width:900px}
 .suivi-table th{background:#006644;color:#fff;padding:6px;position:sticky;top:0}
@@ -153,10 +155,78 @@ function renderCaisse(){let auj=new Date().toLocaleDateString();let totalEntreeJ
 function saveCaisseEntree(){let type=document.getElementById('ceType').value;let motif=document.getElementById('ceMotif').value;let montant=parseInt(document.getElementById('ceMontant').value)||0;if(!montant)return alert('Mets le montant');db.ref('caisse_entrees').push({type:type,motif:motif,montant:montant,date:new Date().toLocaleString()});alert('✅ Entrée enregistrée');}
 function saveCaisseSortie(){let type=document.getElementById('csType').value;let motif=document.getElementById('csMotif').value;let montant=parseInt(document.getElementById('csMontant').value)||0;if(!montant)return alert('Mets le montant');db.ref('caisse_sorties').push({type:type,motif:motif,montant:montant,date:new Date().toLocaleString()});alert('✅ Sortie enregistrée');}
 function deleteCaisse(kind,k){if(kind==='entree')db.ref('caisse_entrees/'+k).remove();else db.ref('caisse_sorties/'+k).remove();}
+// ===== RAPPORT DÉTAILLÉ + QR CODE IMPRIMABLE =====
 let rapportMois=new Date().toISOString().slice(0,7);
-function loadRapport(){document.getElementById('content').innerHTML=`<h3>📊 Rapport du Mois</h3><input id="rapportMoisInput" type="month" value="${rapportMois}" onchange="rapportMois=this.value; renderRapport();"><button class="btn btn-blue" onclick="renderRapport()">🔄 ACTUALISER</button><div id="rapportBox">Chargement...</div>`;renderRapport();}
-function isInMois(dateStr,mois){if(!dateStr)return false;let d=new Date(dateStr.split(' ')[0].split('/').reverse().join('-'));if(isNaN(d))return false;let m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return m===mois;}
-function renderRapport(){let mois=rapportMois;db.ref('consultations').once('value',snap=>{let cons=snap.val()||{};let nb=0,somme=0;for(let k in cons){if(!isInMois(cons[k].date,mois))continue;nb++;if(cons[k].meds)cons[k].meds.forEach(m=>{somme+=(m.prix||0)*(m.qte||0);});}if(document.getElementById('rapportBox'))document.getElementById('rapportBox').innerHTML=`<div class="rapport-big">📊 RAPPORT ${mois}</div><div class="rapport-card">Patients : <b>${nb}</b> | Somme médicaments : <b>${somme.toLocaleString()} GNF</b></div>`;});}
+function loadRapport(){
+document.getElementById('content').innerHTML=`<h3>📊 Rapport du Mois - Détaillé</h3>
+<button class="btn btn-blue" onclick="startScanRapport()">📷 SCANNER UN RAPPORT IMPRIMÉ</button>
+<div id="qr-reader-rapport" style="display:none;margin-top:8px"></div>
+<button class="btn btn-red" id="btnStopScanRapport" style="display:none" onclick="stopScanRapport()">❌ FERMER CAMERA</button>
+<input id="rapportMoisInput" type="month" value="${rapportMois}" onchange="rapportMois=this.value; renderRapport();">
+<button class="btn btn-blue" onclick="renderRapport()">🔄 ACTUALISER</button>
+<div id="rapportBox">Chargement...</div>`;
+renderRapport();
+}
+function isInMois(dateStr,mois){if(!dateStr)return false;let p=dateStr.split(' ')[0].split('/');if(p.length!==3)return false;return (p[2]+'-'+p[1].padStart(2,'0'))===mois;}
+let qrScannerRapport=null;
+function startScanRapport(){
+let el=document.getElementById('qr-reader-rapport');if(!el)return;
+el.style.display='block';document.getElementById('btnStopScanRapport').style.display='block';
+qrScannerRapport=new Html5Qrcode("qr-reader-rapport");
+qrScannerRapport.start({facingMode:"environment"},{fps:10,qrbox:250},(texte)=>{
+let parts=texte.split('|');let moisScanne=parts[1]||'';
+stopScanRapport();
+if(moisScanne){rapportMois=moisScanne;let inp=document.getElementById('rapportMoisInput');if(inp)inp.value=moisScanne;renderRapport();alert('✅ Rapport du mois '+moisScanne+' affiché');}
+else alert('QR Rapport : '+texte);
+},()=>{});
+}
+function stopScanRapport(){if(qrScannerRapport){qrScannerRapport.stop().then(()=>{qrScannerRapport.clear();qrScannerRapport=null;});}let el=document.getElementById('qr-reader-rapport');if(el)el.style.display='none';let b=document.getElementById('btnStopScanRapport');if(b)b.style.display='none';}
+function renderRapport(){
+let mois=rapportMois;
+Promise.all([db.ref('consultations').once('value'),db.ref('caisse_entrees').once('value'),db.ref('caisse_sorties').once('value'),db.ref('dettes_paye').once('value'),db.ref('dettes_non_paye').once('value')]).then(([sCons,sEnt,sSor,sDetP,sDetN])=>{
+let cons=sCons.val()||{};let entrees=sEnt.val()||{};let sorties=sSor.val()||{};let dettesP=sDetP.val()||{};let dettesN=sDetN.val()||{};
+let nbPatients=0,nbHommes=0,nbFemmes=0,nbMoins5=0,nbPlus5=0,nbAdultes=0;
+let sommeMeds=0,qteMeds=0;let maladies={};let medsUtilises={};
+for(let k in cons){
+let c=cons[k];if(!isInMois(c.date,mois))continue;nbPatients++;
+let sexe=(c.sexe||'').toLowerCase();if(sexe.includes('homme')||sexe==='h')nbHommes++;else if(sexe.includes('femme')||sexe==='f')nbFemmes++;
+let age=parseFloat(c.age);let unite=(c.ageUnite||'Ans');
+if(!isNaN(age)){let ageAns=age;if(unite==='Mois')ageAns=age/12;if(unite==='Jours')ageAns=age/365;if(ageAns<5)nbMoins5++;else if(ageAns<18)nbPlus5++;else nbAdultes++;}
+let texte=((c.diagnostic||'')+' '+(c.plainte||'')+' '+(c.causesAuto||'')).toLowerCase();let trouve=false;
+if(texte.includes('palu')){maladies['Paludisme']=(maladies['Paludisme']||0)+1;trouve=true;}
+if(texte.includes('gastr')||texte.includes('ulcère')||texte.includes('ulcere')){maladies['Gastrique / Ulcère']=(maladies['Gastrique / Ulcère']||0)+1;trouve=true;}
+if(texte.includes('typho')){maladies['Fièvre Typhoïde']=(maladies['Fièvre Typhoïde']||0)+1;trouve=true;}
+if(texte.includes('urinaire')){maladies['Infection Urinaire']=(maladies['Infection Urinaire']||0)+1;trouve=true;}
+if(texte.includes('diarrh')){maladies['Diarrhée']=(maladies['Diarrhée']||0)+1;trouve=true;}
+if(texte.includes('toux')||texte.includes('pneumonie')||texte.includes('bronchite')||texte.includes('grippe')||texte.includes('rhume')){maladies['Toux / Pneumonie / Grippe']=(maladies['Toux / Pneumonie / Grippe']||0)+1;trouve=true;}
+if(texte.includes('plaie')||texte.includes('blessure')){maladies['Plaie / Blessure']=(maladies['Plaie / Blessure']||0)+1;trouve=true;}
+if(texte.includes('hypertension')||texte.includes('tension')){maladies['Hypertension']=(maladies['Hypertension']||0)+1;trouve=true;}
+if(texte.includes('anémie')||texte.includes('anemie')){maladies['Anémie']=(maladies['Anémie']||0)+1;trouve=true;}
+if(texte.includes('peau')||texte.includes('gale')||texte.includes('mycose')){maladies['Maladie de Peau']=(maladies['Maladie de Peau']||0)+1;trouve=true;}
+if(!trouve){maladies['Autres / Non classé']=(maladies['Autres / Non classé']||0)+1;}
+if(c.meds)c.meds.forEach(m=>{let q=parseInt(m.qte)||0;let pr=m.prix||0;qteMeds+=q;sommeMeds+=pr*q;medsUtilises[m.nom]=(medsUtilises[m.nom]||0)+q;});
+}
+let totalEntreeMois=0,totalSortieMois=0;
+for(let k in entrees){if(isInMois(entrees[k].date,mois))totalEntreeMois+=parseInt(entrees[k].montant)||0;}
+for(let k in sorties){if(isInMois(sorties[k].date,mois))totalSortieMois+=parseInt(sorties[k].montant)||0;}
+let nbDettesPaye=0,sommeDettesPaye=0,nbDettesNonPaye=0,sommeDettesNonPaye=0,sommeResteDettes=0;
+for(let k in dettesP){if(isInMois(dettesP[k].date,mois)){nbDettesPaye++;sommeDettesPaye+=parseInt(dettesP[k].montant)||0;}}
+for(let k in dettesN){if(isInMois(dettesN[k].date,mois)){nbDettesNonPaye++;sommeDettesNonPaye+=parseInt(dettesN[k].total)||0;sommeResteDettes+=parseInt(dettesN[k].reste)||0;}}
+let htmlMaladies='';for(let m in maladies)htmlMaladies+=`<tr><td>${m}</td><td><b>${maladies[m]}</b></td></tr>`;
+let htmlMeds='';for(let m in medsUtilises)htmlMeds+=`<tr><td>${m}</td><td><b>${medsUtilises[m]}</b></td></tr>`;
+let box=document.getElementById('rapportBox');if(!box)return;
+box.innerHTML=`
+<div class="rapport-big">📊 RAPPORT DU MOIS : ${mois}</div>
+<div class="rapport-card"><h4>👥 PATIENTS</h4>Total Patients : <b>${nbPatients}</b><br>👨 Hommes : <b>${nbHommes}</b> | 👩 Femmes : <b>${nbFemmes}</b><br>👶 Enfants moins de 5 ans : <b>${nbMoins5}</b><br>🧒 Enfants plus de 5 ans (5-17 ans) : <b>${nbPlus5}</b><br>🧑 Adultes (18 ans +) : <b>${nbAdultes}</b></div>
+<div class="rapport-card"><h4>🩺 MALADIES DU MOIS</h4><table><tr><th>Maladie</th><th>Nombre</th></tr>${htmlMaladies||'<tr><td>Aucune</td><td>0</td></tr>'}</table><small>Un patient peut avoir 2 maladies comptées, ex: Palu + Gastrique</small></div>
+<div class="rapport-card"><h4>💊 MÉDICAMENTS UTILISÉS</h4>Total médicaments sortis : <b>${qteMeds}</b><br><table><tr><th>Médicament</th><th>Quantité</th></tr>${htmlMeds||'<tr><td>Aucun</td><td>0</td></tr>'}</table></div>
+<div class="rapport-card"><h4>💰 ARGENT DU MOIS</h4>💰 Somme médicaments vendus : <b>${sommeMeds.toLocaleString()} GNF</b><br>💰 Total Entrées Caisse : <b>${totalEntreeMois.toLocaleString()} GNF</b><br>💸 Total Sorties Caisse : <b>${totalSortieMois.toLocaleString()} GNF</b><br>✅ Reste en Caisse : <b>${(totalEntreeMois-totalSortieMois).toLocaleString()} GNF</b></div>
+<div class="rapport-card"><h4>📒 DETTES DU MOIS</h4>✅ Dettes Payées : <b>${nbDettesPaye}</b> personnes = <b>${sommeDettesPaye.toLocaleString()} GNF</b><br>❌ Dettes Non Payées : <b>${nbDettesNonPaye}</b> personnes = <b>${sommeDettesNonPaye.toLocaleString()} GNF</b><br>🔴 Reste à payer : <b>${sommeResteDettes.toLocaleString()} GNF</b></div>
+<div class="qr-card"><div>🏥 POSTE SANTÉ - FILANIDIALAKORO</div><div><b>RAPPORT DU MOIS : ${mois}</b></div><div>Scanne pour revoir ce rapport</div><div id="qrRapportCode"></div><div style="font-size:12px">Patients : ${nbPatients} | Somme : ${sommeMeds.toLocaleString()} GNF</div></div>
+<button class="btn btn-green" onclick="window.print()">🖨️ IMPRIMER LE RAPPORT</button>`;
+setTimeout(()=>{let el=document.getElementById('qrRapportCode');if(el&&typeof QRCode!=='undefined'){el.innerHTML='';new QRCode(el,{text:'RAPPORT|'+mois+'|FILANIDIALAKORO|Patients:'+nbPatients+'|Somme:'+sommeMeds,width:160,height:160});}},200);
+});
+}
 let carnetFiltre='';let carnetPatientChoisi='';
 function loadCarnet(){document.getElementById('content').innerHTML=`<h3>📋 Carnet Patient</h3><button class="btn btn-blue" onclick="startScanCarnet()">📷 SCANNER CARTE PATIENT POUR VOIR SA FICHE</button><div id="qr-reader-carnet" style="display:none;margin-top:8px"></div><button class="btn btn-red" id="btnStopScanCarnet" style="display:none" onclick="stopScanCarnet()">❌ FERMER CAMERA</button><input id="carnetSearch" placeholder="🔍 Tape le nom..." oninput="carnetFiltre=this.value; renderCarnetListe()"><div id="carnetListe"></div><div id="carnetFiche"></div>`;db.ref('consultations').on('value',snap=>{allCons=snap.val()||{};renderCarnetListe();if(carnetPatientChoisi)renderCarnetFiche(carnetPatientChoisi);});}
 function renderCarnetListe(){let noms={};for(let k in allCons){let n=(allCons[k].patient||'').trim();if(!n)continue;if(!noms[n])noms[n]={nb:0,total:0,derniere:''};noms[n].nb++;let s=0;if(allCons[k].meds)allCons[k].meds.forEach(m=>{s+=(m.prix||0)*(m.qte||0);});noms[n].total+=s;noms[n].derniere=allCons[k].date;}let liste=Object.keys(noms).sort();if(carnetFiltre)liste=liste.filter(n=>n.toLowerCase().includes(carnetFiltre.toLowerCase()));let h=`<div class="total-box">👥 ${Object.keys(noms).length} patients</div><table><tr><th>Patient</th><th>Visites</th><th>Total</th><th>Dernière</th><th>Voir</th></tr>`;for(let n of liste){let ns=n.replace(/'/g,"\\'");h+=`<tr><td><b>${n}</b></td><td>${noms[n].nb}</td><td>${noms[n].total.toLocaleString()} GNF</td><td>${noms[n].derniere}</td><td><button class="btn btn-blue" onclick="askScanOrPrint('${ns}')">📋 VOIR FICHE</button></td></tr>`;}h+='</table>';if(document.getElementById('carnetListe'))document.getElementById('carnetListe').innerHTML=h;}
