@@ -184,12 +184,11 @@ function savePres(){let n=document.getElementById('prNom').value.trim();if(!n)re
 function saveDepart(){}
 function deletePres(k){db.ref('presence_600k/'+k).remove();}
 let achatsData={};let commandesData={};
-// ✅ COMMANDE AUTOMATIQUE - ÇA VIENT TOUT SEUL DU STOCK VERS ACHAT FOURNISSEUR
 function loadAchats(){
   document.getElementById('content').innerHTML=`<h3>🛒 Achats / Fournisseur</h3>
   <div class="section" style="background:#fff3cd;border:2px solid #ff9800">
   <b>⚠️ MÉDICAMENTS QUI MANQUENT - VENU TOUT SEUL DU STOCK</b>
-  <p style="font-size:13px">Quand Stock = 🔴 RUPTURE ou 🟠 ALERTE, ça apparaît ici tout seul. Tu n'as rien à appuyer.</p>
+  <p style="font-size:13px">Quand Stock = 🔴 RUPTURE ou 🟠 ALERTE, ça apparaît ici tout seul.</p>
   <div id="commandesAutoList">Chargement...</div>
   <div id="commandesEnAttenteList"></div>
   </div>
@@ -212,7 +211,7 @@ function loadAchats(){
   db.ref('achats_fournisseur').on('value',s=>{achatsData=s.val()||{};renderAchats();});
   db.ref('commandes_auto').on('value',s=>{commandesData=s.val()||{};renderCommandesEnAttente();});
 }
-// ✅ Affiche les manquants : Nom | Il me reste | À commander | Prix 1 pièce
+// ✅ CORRIGÉ : Quantité et Prix MODIFIABLES - ce sont des cases blanches, tu peux taper dedans
 function afficherManquantsAuto(){
   let el=document.getElementById('commandesAutoList'); if(!el) return;
   let html='<table><tr><th>Médicament qui manque</th><th>Il me reste</th><th>À commander</th><th>Prix 1 pièce</th><th></th></tr>';
@@ -222,8 +221,12 @@ function afficherManquantsAuto(){
     let seuil=postesData[k].seuil; if(seuil===undefined||seuil==='') seuil=5;
     if(q<=seuil){
       nb++;
-      let aCommander=20;
-      html+=`<tr><td><b>${postesData[k].nom}</b><br><small>${q===0?'🔴 RUPTURE':'🟠 ALERTE'}</small></td><td><b>${q}</b></td><td><b>${aCommander}</b></td><td>${(postesData[k].prix||0).toLocaleString()} GNF</td><td><button class="btn btn-green" style="padding:8px" onclick="commanderUnSeul('${k}')">🛒 COMMANDER</button></td></tr>`;
+      let prixActuel=postesData[k].prix||0;
+      html+=`<tr><td><b>${postesData[k].nom}</b><br><small>${q===0?'🔴 RUPTURE':'🟠 ALERTE'}</small></td>
+      <td><b>${q}</b></td>
+      <td><input id="qte_cmd_${k}" type="number" value="20" style="width:80px;padding:10px;text-align:center;font-weight:bold;border:2px solid #1877f2;border-radius:8px;background:#fff"></td>
+      <td><input id="prix_cmd_${k}" type="number" value="${prixActuel}" style="width:100px;padding:10px;text-align:center;font-weight:bold;border:2px solid #1877f2;border-radius:8px;background:#fff"> GNF</td>
+      <td><button class="btn btn-green" style="padding:8px" onclick="commanderUnSeul('${k}')">🛒 COMMANDER</button></td></tr>`;
     }
   }
   html+='</table>';
@@ -232,10 +235,15 @@ function afficherManquantsAuto(){
 }
 function commanderUnSeul(k){
   let nom=postesData[k]?.nom||k;
-  let qte=20;
-  if(!confirm('Commander '+nom+' x'+qte+' ?')) return;
-  db.ref('commandes_auto').push({items:[{key:k,nom:nom,qte:qte}],statut:'En attente',date:new Date().toLocaleString(),fournisseur:'Fournisseur'});
-  alert('🛒 Commande créée pour '+nom+'\n\nQuand le fournisseur arrive, appuie sur ✅ FOURNISSEUR ARRIVÉ en bas');
+  let qteInput=document.getElementById('qte_cmd_'+k);
+  let prixInput=document.getElementById('prix_cmd_'+k);
+  let qte=qteInput?parseInt(qteInput.value)||0:20;
+  let prix=prixInput?parseInt(prixInput.value)||0:0;
+  if(qte<=0){alert('Mets la quantité à commander');return;}
+  if(prix<=0){alert('Mets le prix du jour');return;}
+  if(!confirm('Commander '+nom+' x'+qte+' à '+prix.toLocaleString()+' GNF / pièce ?\nTotal = '+(qte*prix).toLocaleString()+' GNF')) return;
+  db.ref('commandes_auto').push({items:[{key:k,nom:nom,qte:qte,prix:prix}],statut:'En attente',date:new Date().toLocaleString(),fournisseur:'Fournisseur'});
+  alert('🛒 Commande créée : '+nom+' x'+qte+' à '+prix.toLocaleString()+' GNF');
 }
 function renderCommandesEnAttente(){
   let el=document.getElementById('commandesEnAttenteList'); if(!el) return;
@@ -244,7 +252,7 @@ function renderCommandesEnAttente(){
   let h='<h4>📦 Commandes en attente - Fournisseur pas encore arrivé</h4>';
   for(let k of keys){
     let c=commandesData[k];
-    let lignes=(c.items||[]).map(it=>`• ${it.nom} x${it.qte}`).join('<br>');
+    let lignes=(c.items||[]).map(it=>`• ${it.nom} x${it.qte} à ${(it.prix||0).toLocaleString()} GNF`).join('<br>');
     h+=`<div class="section" style="background:#e3f2fd"><b>🛒 ${c.date}</b><br>${lignes}<br><button class="btn btn-green" onclick="recevoirCommande('${k}')">✅ FOURNISSEUR ARRIVÉ - CONFIRMER + METTRE DANS STOCK</button></div>`;
   }
   el.innerHTML=h;
@@ -255,17 +263,12 @@ function recevoirCommande(k){
   (c.items||[]).forEach(it=>{
     let cur=postesData[it.key]?.quantite||0;
     db.ref('postes/'+it.key+'/quantite').set(cur+it.qte);
+    if(it.prix) db.ref('postes/'+it.key+'/prix').set(it.prix);
   });
   db.ref('commandes_auto/'+k+'/statut').set('Reçu');
   alert('✅ Reçu ! Stock mis à jour tout seul');
 }
-function genererCommandeAuto(){
-  for(let k in postesData){
-    let q=postesData[k].quantite||0;
-    let seuil=postesData[k].seuil; if(seuil===undefined||seuil==='') seuil=5;
-    if(q<=seuil) commanderUnSeul(k);
-  }
-}
+function genererCommandeAuto(){for(let k in postesData){let q=postesData[k].quantite||0;let seuil=postesData[k].seuil; if(seuil===undefined||seuil==='') seuil=5;if(q<=seuil) commanderUnSeul(k);}}
 function renderCommandesAuto(){afficherManquantsAuto();renderCommandesEnAttente();}
 function envoyerCommandes(){genererCommandeAuto();}
 function fillAchatSelect(){}
