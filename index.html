@@ -86,7 +86,6 @@ if(role){localStorage.setItem('mon_role',role);}else{role=localStorage.getItem('
 const isPatron=role==='patron';
 document.getElementById('header').innerHTML=isPatron?'<img src="icon-512.png" onerror="this.style.display=\'none\'"><div>👑 PATRON - Accès complet</div><div style="font-size:13px;font-weight:normal">Filanidialakoro - Poste Santé</div>':'👤 SUPPLÉANT - 1 module';
 let gridHTML=`<div class="card" onclick="openModule('medicaments')">💊 Médicaments</div>`;
-// ✅ CORRIGÉ : Observation ENLEVÉ, Primes et Présence aussi enlevés
 if(isPatron){gridHTML+=`<div class="card" onclick="openModule('dettes')">📒 Dettes Payé</div><div class="card" onclick="openModule('caisse')">💰 Caisse Journalière</div><div class="card" onclick="openModule('rapport')">📊 Rapport du Mois</div><div class="card" onclick="openModule('carnet')">📋 Carnet Patient</div><div class="card" onclick="openModule('localisation')">📍 Localisation GPS</div><div class="card" onclick="openModule('achats')">🛒 Achats / Fournisseur</div><div class="card" style="background:#006644;color:white" onclick="openModule('suivi_mois')">📅 Médicaments par Jour - Mois</div>`;}
 document.getElementById('grid').innerHTML=gridHTML;
 function openModule(n){if(n!=='medicaments'&&!isPatron){alert('Seul le Patron peut voir ce module');return;}if(n==='medicaments')loadMedicaments();if(n==='dettes')loadDettes();if(n==='caisse')loadCaisse();if(n==='rapport')loadRapport();if(n==='carnet')loadCarnet();if(n==='localisation')loadLocalisation();if(n==='achats')loadAchats();if(n==='suivi_mois')loadSuiviMois();}
@@ -233,15 +232,56 @@ function renderCarnetListe(){let noms={};for(let k in allCons){let n=(allCons[k]
 function askScanOrPrint(nom){carnetPatientChoisi=nom;renderCarnetFiche(nom);setTimeout(()=>{let f=document.getElementById('carnetFiche');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});},300);}
 function renderCarnetFiche(nom){carnetPatientChoisi=nom;let visites=[];for(let k in allCons){if((allCons[k].patient||'').trim()===nom)visites.push({k:k,...allCons[k]});}let total=0;visites.forEach(v=>{if(v.meds)v.meds.forEach(m=>{total+=(m.prix||0)*(m.qte||0);});});let h=`<div class="carnet-fiche"><h3>📋 FICHE - ${nom}</h3><div class="qr-card"><div>🏥 POSTE SANTÉ - FILANIDIALAKORO</div><div><b>${nom}</b></div><div id="qrPatientCode"></div><button class="btn btn-green" onclick="window.print()">🖨️ IMPRIMER</button></div><div>Visites : <b>${visites.length}</b> | Total : <b>${total.toLocaleString()} GNF</b></div>`;for(let v of visites){h+=`<div class="carnet-card"><b>📅 ${v.date}</b><br>📝 Plainte : ${v.plainte||'-'}<br>🩺 Diagnostic : <b>${v.diagnostic||'-'}</b><br><small>${v.causesAuto||''}</small></div>`;}h+='</div>';if(document.getElementById('carnetFiche'))document.getElementById('carnetFiche').innerHTML=h;setTimeout(()=>{let el=document.getElementById('qrPatientCode');if(el&&typeof QRCode!=='undefined'){el.innerHTML='';new QRCode(el,{text:nom,width:160,height:160});}},200);}
 let dettesNonPayeData={};
-function loadDettes(){document.getElementById('content').innerHTML=`<h3>📒 Dettes</h3><div class="dette-menu"><button class="active" onclick="showDettePage('dette-paye',this)">✅ Payées</button><button onclick="showDettePage('dette-nonpaye',this)">❌ Non Payées</button></div><div id="dette-paye" class="dette-page active"><input id="dNom" placeholder="Nom"><input id="dMont" type="number" placeholder="Montant payé"><button class="btn btn-blue" onclick="saveDette()">Enregistrer</button><div id="dList"></div></div><div id="dette-nonpaye" class="dette-page"><input id="dnNom" placeholder="Nom"><input id="dnTotal" type="number" placeholder="Total" oninput="calcResteDette()"><input id="dnPaye" type="number" placeholder="Déjà payé" oninput="calcResteDette()"><input id="dnReste" type="number" placeholder="Reste" readonly><button class="btn btn-orange" onclick="saveDetteNonPaye()">Enregistrer</button><div id="dnList"></div></div>`;db.ref('dettes_paye').on('value',s=>{let d=s.val()||{},h='<table>';for(let k in d)h+=`<tr><td>${d[k].nom}</td><td>${d[k].montant}</td><td>${d[k].date}</td></tr>`;if(document.getElementById('dList'))document.getElementById('dList').innerHTML=h+'</table>';});db.ref('dettes_non_paye').on('value',s=>{dettesNonPayeData=s.val()||{};renderDettesNonPaye();});}
+function loadDettes(){document.getElementById('content').innerHTML=`<h3>📒 Dettes</h3><div class="dette-menu"><button class="active" onclick="showDettePage('dette-paye',this)">✅ Payées</button><button onclick="showDettePage('dette-nonpaye',this)">❌ Non Payées</button></div><div id="dette-paye" class="dette-page active"><input id="dNom" placeholder="Nom"><input id="dMont" type="number" placeholder="Montant payé"><button class="btn btn-blue" onclick="saveDette()">Enregistrer</button><div id="dList"></div></div><div id="dette-nonpaye" class="dette-page"><input id="dnNom" placeholder="Nom"><input id="dnTotal" type="number" placeholder="Total" oninput="calcResteDette()"><input id="dnPaye" type="number" placeholder="Déjà payé" oninput="calcResteDette()"><input id="dnReste" type="number" placeholder="Reste" readonly><button class="btn btn-orange" onclick="saveDetteNonPaye()">Enregistrer</button><div id="dnList"></div></div>`;db.ref('dettes_paye').on('value',s=>{let d=s.val()||{},h='<table><tr><th>Nom</th><th>Montant</th><th>Date</th></tr>';for(let k in d)h+=`<tr><td>${d[k].nom}</td><td>${d[k].montant}</td><td>${d[k].date}</td></tr>`;if(document.getElementById('dList'))document.getElementById('dList').innerHTML=h+'</table>';});db.ref('dettes_non_paye').on('value',s=>{dettesNonPayeData=s.val()||{};renderDettesNonPaye();});}
 function showDettePage(id,btn){document.querySelectorAll('.dette-page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.dette-menu button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
 function calcResteDette(){let t=parseInt(document.getElementById('dnTotal').value)||0;let p=parseInt(document.getElementById('dnPaye').value)||0;document.getElementById('dnReste').value=Math.max(0,t-p);}
-function renderDettesNonPaye(){let h='<table>';for(let k in dettesNonPayeData){let d=dettesNonPayeData[k];h+=`<tr><td>${d.nom}</td><td>${d.total}</td><td>${d.paye}</td><td>${d.reste}</td><td>${d.date}</td></tr>`;}h+='</table>';if(document.getElementById('dnList'))document.getElementById('dnList').innerHTML=h;}
+// ✅ NOUVEAU : Dettes avec bouton PAYER
+function renderDettesNonPaye(){
+let h='<table><tr><th>Nom</th><th>Total</th><th>Déjà payé</th><th>Reste</th><th>Date</th><th>PAYER</th></tr>';
+for(let k in dettesNonPayeData){
+let d=dettesNonPayeData[k];
+let tot=parseInt(d.total)||0; let pay=parseInt(d.paye)||0; let res=parseInt(d.reste); if(isNaN(res)) res=tot-pay;
+h+=`<tr><td><b>${d.nom}</b></td><td>${tot.toLocaleString()}</td><td>${pay.toLocaleString()}</td><td><b style="color:red">${res.toLocaleString()}</b></td><td>${d.date}</td><td><button class="btn btn-green" style="padding:8px" onclick="payerDette('${k}')">💰 PAYER</button><button class="btn btn-blue" style="padding:8px;margin-top:4px" onclick="payerToutDette('${k}')">✅ TOUT PAYER</button></td></tr>`;
+}
+h+='</table>';
+if(document.getElementById('dnList'))document.getElementById('dnList').innerHTML=h;
+}
 function saveDette(){let n=document.getElementById('dNom').value,m=document.getElementById('dMont').value;if(!n||!m)return;db.ref('dettes_paye').push({nom:n,montant:m,date:new Date().toLocaleString()});}
 function deleteDette(k){db.ref('dettes_paye/'+k).remove();}
 function saveDetteNonPaye(){let n=document.getElementById('dnNom').value.trim();let tot=parseInt(document.getElementById('dnTotal').value)||0;let pay=parseInt(document.getElementById('dnPaye').value)||0;if(!n||!tot)return alert('Mets Nom + Total');db.ref('dettes_non_paye').push({nom:n,total:tot,paye:pay,reste:tot-pay,date:new Date().toLocaleString()});}
 function deleteDetteNonPaye(k){db.ref('dettes_non_paye/'+k).remove();}
 function marquerDettePaye(k){let d=dettesNonPayeData[k];if(!d)return;db.ref('dettes_paye').push({nom:d.nom,montant:d.total,date:new Date().toLocaleString()});db.ref('dettes_non_paye/'+k).remove();}
+function payerDette(k){
+let d=dettesNonPayeData[k]; if(!d) return;
+let reste=parseInt(d.reste); if(isNaN(reste)) reste=(parseInt(d.total)||0)-(parseInt(d.paye)||0);
+let montant=prompt(d.nom+" doit encore "+reste.toLocaleString()+" GNF.\nCombien il paye maintenant ?","");
+if(!montant) return;
+montant=parseInt(montant)||0;
+if(montant<=0) return alert('Mets un montant');
+if(montant>reste) montant=reste;
+let nouveauPaye=(parseInt(d.paye)||0)+montant;
+let nouveauReste=(parseInt(d.total)||0)-nouveauPaye;
+if(nouveauReste<=0){
+  if(!confirm(d.nom+" a tout payé "+(parseInt(d.total)||0).toLocaleString()+" GNF ?\nOn l'envoie dans Dettes Payées ?")) return;
+  db.ref('dettes_paye').push({nom:d.nom,montant:d.total,date:new Date().toLocaleString()});
+  db.ref('dettes_non_paye/'+k).remove();
+  db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette payée - '+d.nom,montant:d.total,date:new Date().toLocaleString()});
+  alert('✅ '+d.nom+' a tout payé. Parti dans Dettes Payées !');
+} else {
+  db.ref('dettes_non_paye/'+k).update({paye:nouveauPaye,reste:nouveauReste});
+  db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette partielle - '+d.nom,montant:montant,date:new Date().toLocaleString()});
+  alert('✅ '+montant.toLocaleString()+' GNF reçu.\nIl reste '+nouveauReste.toLocaleString()+' GNF pour '+d.nom);
+}
+}
+function payerToutDette(k){
+let d=dettesNonPayeData[k]; if(!d) return;
+let reste=parseInt(d.reste); if(isNaN(reste)) reste=(parseInt(d.total)||0)-(parseInt(d.paye)||0);
+if(!confirm(d.nom+" paye tout son reste : "+reste.toLocaleString()+" GNF ?\nÇa va partir dans Dettes Payées.")) return;
+db.ref('dettes_paye').push({nom:d.nom,montant:d.total,date:new Date().toLocaleString()});
+db.ref('dettes_non_paye/'+k).remove();
+db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette payée - '+d.nom,montant:d.total,date:new Date().toLocaleString()});
+alert('✅ '+d.nom+' a tout payé. Parti dans Dettes Payées !');
+}
 let achatsData={};let commandesData={};
 function loadAchats(){
   document.getElementById('content').innerHTML=`<h3>🛒 Achats / Fournisseur</h3>
