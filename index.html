@@ -1,312 +1,262 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="theme-color" content="#1877f2">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PATRON - Filanidialakoro Poste Santé</title>
+<title>Filanidialakoro</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-*{box-sizing:border-box} body{font-family:Arial,sans-serif;background:#eef2f7;margin:0;padding:0;padding-bottom:20px}
-.header{background:#1a73e8;color:#fff;padding:16px 12px;text-align:center;border-radius:0 0 16px 16px;position:sticky;top:0;z-index:10}
-.header h1{margin:0;font-size:20px} .header p{margin:2px 0 0;font-size:14px;opacity:.9}
-.wrap{padding:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn-menu{background:#fff;border:none;border-radius:14px;padding:16px 8px;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);text-align:center;line-height:1.3}
-.btn-menu.active{background:#0b6e4f;color:#fff}
-.btn-menu small{display:block;font-size:11px;font-weight:normal;opacity:.8}
-.card{background:#fff;padding:12px;border-radius:14px;margin:10px 0;box-shadow:0 2px 6px rgba(0,0,0,.06)}
-input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:10px;font-size:14px}
-.btn{width:100%;padding:13px;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;margin-top:6px}
-.btn-green{background:#0b6e4f;color:#fff}.btn-blue{background:#1a73e8;color:#fff}.btn-orange{background:#f39c12;color:#fff}.btn-red{background:#c0392b;color:#fff}.btn-grey{background:#ddd}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:700px}
-th{background:#0b6e4f;color:#fff;padding:8px;text-align:left;white-space:nowrap} td{padding:8px;border-bottom:1px solid #eee;white-space:nowrap}
-.badge-perso{background:#0b6e4f;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
-.badge-etat{background:#1a73e8;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
-.alert{background:#c0392b;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
-.ok-stock{background:#0b6e4f;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px}
-.warn{background:#f39c12;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
-.xbtn{background:#c0392b;color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-weight:bold;cursor:pointer}
-.editbtn{background:#1a73e8;color:#fff;border:none;border-radius:8px;padding:5px 8px;font-weight:bold;cursor:pointer;font-size:12px}
-#msgBox{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#0b6e4f;color:#fff;padding:12px 20px;border-radius:10px;font-weight:bold;z-index:9999;display:none}
-.kpi{display:flex;gap:8px;flex-wrap:wrap}.kpi div{flex:1;background:#fff;padding:10px;border-radius:12px;text-align:center;min-width:100px}.kpi b{font-size:18px;display:block}.kpi span{font-size:11px;color:#666}
-.ligne-med{display:flex;gap:6px;align-items:center}.ligne-med select{flex:2}.ligne-med input{flex:1}
-.trait-item{background:#f8f9fa;border:1px solid #eee;border-radius:12px;padding:10px;margin:6px 0}
-.filtre{display:flex;gap:6px;margin:8px 0}.filtre button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;background:#eee}.filtre button.active{background:#0b6e4f;color:#fff}
-.cal{display:flex;gap:4px;overflow-x:auto;padding:6px 0}.cal button{min-width:38px;padding:10px 6px;border:none;border-radius:8px;background:#0b6e4f;color:#fff;font-weight:bold;cursor:pointer}.cal button.active{background:#f39c12;color:#fff}.cal button.today{outline:3px solid #1a73e8}
-.back{background:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:bold;cursor:pointer;margin-bottom:8px}
-.gps-ok{background:#eafaf1;border:1px solid #0b6e4f;padding:10px;border-radius:10px;text-align:center;font-weight:bold;color:#0b6e4f}
+body{font-family:Arial;background:#f0f2f5;margin:0;padding:10px}
+.header{background:#1877f2;color:white;padding:12px;text-align:center;border-radius:10px;font-weight:bold}
+.header img{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid white;display:block;margin:0 auto 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.card{background:white;padding:16px;border-radius:10px;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.1);cursor:pointer;font-weight:bold}
+#content{background:white;margin-top:12px;padding:12px;border-radius:10px}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+.btn{border:none;padding:11px;border-radius:8px;width:100%;font-weight:bold;color:white;cursor:pointer;margin-top:5px}
+.btn-blue{background:#1877f2} .btn-green{background:#42b72a} .btn-orange{background:#ff9800} .btn-red{background:#e74c3c}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px} th,td{border:1px solid #ddd;padding:6px}
+.section{background:#f8f9fa;padding:10px;border-radius:8px;margin-top:10px;border:1px solid #e0e0e0}
+.med-row{display:flex;gap:5px;align-items:center;margin-bottom:6px}
+.med-row select{flex:2} .med-row input{flex:1}
+.total-box{background:#e3f2fd;padding:10px;border-radius:8px;text-align:center;font-weight:bold;margin-top:8px}
+.somme-box{background:#e8f5e9;padding:6px;border-radius:6px;text-align:center;font-weight:bold;color:#2e7d32}
+.jour-box{background:#fff3cd;padding:10px;border-radius:8px;text-align:center;font-weight:bold;margin-top:8px;border:1px solid #ffca28}
+.jour-box2{background:#d4edda;padding:10px;border-radius:8px;text-align:center;font-weight:bold;margin-top:8px;border:1px solid #28a745}
+.dette-menu{display:flex;gap:6px;margin:8px 0}
+.dette-menu button{flex:1;padding:10px;border:1px solid #ddd;border-radius:20px;background:#f8f9fa;font-weight:bold;cursor:pointer}
+.dette-menu button.active{background:#1877f2;color:#fff}
+.dette-page{display:none}.dette-page.active{display:block}
+.stock-alerte-box{display:flex;gap:6px;margin:8px 0}
+.stock-alerte-box div{flex:1;padding:10px;border-radius:8px;text-align:center;font-weight:bold;font-size:13px}
+.badge-stock{padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold;color:#fff;white-space:nowrap}
+.badge-red{background:#e74c3c}.badge-orange{background:#ff9800}.badge-green{background:#42b72a}
+.badge-perso{background:#42b72a;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold;white-space:nowrap}
+.badge-etat{background:#1877f2;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold;white-space:nowrap}
+.caisse-menu{display:flex;gap:6px;margin:8px 0}
+.caisse-menu button{flex:1;padding:10px;border:1px solid #ddd;border-radius:20px;background:#f8f9fa;font-weight:bold;cursor:pointer}
+.caisse-menu button.active{background:#1877f2;color:#fff}
+.caisse-page{display:none}.caisse-page.active{display:block}
+.expire-box{display:flex;gap:6px;margin:8px 0}
+.expire-box div{flex:1;padding:10px;border-radius:8px;text-align:center;font-weight:bold;font-size:13px}
+.rapport-card{background:#f8f9fa;padding:12px;border-radius:10px;margin-top:10px;border:1px solid #e0e0e0}
+.rapport-card h4{margin:0 0 8px 0}
+.rapport-big{background:#1877f2;color:white;padding:14px;border-radius:10px;text-align:center;font-weight:bold;font-size:16px}
+.carnet-card{background:#fff;padding:12px;border-radius:10px;margin-top:10px;border:2px solid #1877f2}
+.carnet-fiche{background:#e3f2fd;padding:12px;border-radius:10px;margin-top:10px;border:1px solid #1877f2}
+.qr-card{background:white;padding:14px;border-radius:10px;text-align:center;border:2px dashed #1877f2;margin:10px 0}
+.qr-card #qrPatientCode{display:flex;justify-content:center;margin:8px 0}
+.qr-card #qrPatientCode img{width:160px !important;height:160px !important}
+.qr-card #qrRapportCode{display:flex;justify-content:center;margin:8px 0}
+.qr-card #qrRapportCode img{width:160px !important;height:160px !important}
+.suivi-wrap{overflow-x:auto}
+.suivi-table{font-size:12px;min-width:900px}
+.suivi-table th{background:#006644;color:#fff;padding:6px;position:sticky;top:0}
+.suivi-table td{padding:4px;text-align:center}
+.suivi-table td.nom-med{text-align:left;font-weight:bold;background:#e8f5e9;min-width:140px}
+.suivi-table input.jour-input{width:42px;padding:6px;text-align:center;margin:0;font-size:13px;font-weight:bold}
+.suivi-table td.total-cell{background:#fff3cd;font-weight:bold;font-size:15px;min-width:70px}
+.rename-icon{cursor:pointer;font-size:13px;opacity:.6;margin-left:4px}
+.rename-icon:hover{opacity:1}
+@media print{body *{visibility:hidden}.carnet-fiche,.carnet-fiche *{visibility:visible}.carnet-fiche{position:absolute;left:0;top:0;width:100%}}
 </style>
 </head>
 <body>
-<div class="header"><h1>👑 PATRON - Accès complet</h1><p>Filanidialakoro - Poste Santé</p><p id="gpsTop" style="font-size:12px">📍 GPS : non activé</p></div>
-<div class="wrap">
-
-<!-- ACCUEIL -->
-<div id="page-accueil">
-<div class="grid">
-<button class="btn-menu" onclick="showPage('medicaments')">💊<br>Médicaments<small>Personnel + État</small></button>
-<button class="btn-menu" onclick="showPage('dettes')">📒<br>Dettes Payé<small>Ceux qui doivent</small></button>
-<button class="btn-menu" onclick="showPage('caisse')">💰<br>Caisse Journalière<small>Aujourd'hui</small></button>
-<button class="btn-menu" onclick="showPage('rapport')">📊<br>Rapport du Mois<small>Bilan mensuel</small></button>
-<button class="btn-menu" onclick="showPage('carnet')">📋<br>Carnet Patient<small>Tous les patients</small></button>
-<button class="btn-menu" onclick="showPage('gps')">📍<br>Localisation GPS<small>Position</small></button>
-<button class="btn-menu" onclick="showPage('achats')">🛒<br>Achats / Fournisseur<small>Entrées stock</small></button>
-<button class="btn-menu" style="background:#0b6e4f;color:#fff" onclick="showPage('parjour')">📅<br>Médicaments par Jour - Mois<small>Voir par jour</small></button>
-</div>
-
-<div class="card"><h3>📅 Médicaments par Jour - Mois</h3>
-<input type="month" id="moisParJour" value="2026-12" onchange="afficherParJour()">
-<div style="background:#dbeafe;padding:10px;border-radius:10px;text-align:center;font-weight:bold" id="titreMois">📅 2026-12 - 31 jours</div>
-<div class="cal" id="calJours"></div>
-<div id="detailJour"><p style="text-align:center;color:#666">Clique sur un jour pour voir les médicaments utilisés ce jour-là.</p></div>
-</div>
-
-<div class="card"><div class="gps-ok" id="gpsBas">📍 GPS activé - Position enregistrée</div></div>
-</div>
-
-<!-- MEDICAMENTS -->
-<div id="page-medicaments" style="display:none">
-<button class="back" onclick="showPage('accueil')">⬅ Retour Accueil</button>
-<div class="kpi"><div><b id="nbTotal">0</b><span>Médicaments</span></div><div><b id="nbPerso">0</b><span>Personnel</span></div><div><b id="nbEtat">0</b><span>État</span></div><div><b id="nbRupture">0</b><span>Rupture</span></div></div>
-<div class="card"><h3>➕ Ajouter un médicament</h3>
-<select id="sType"><option value="personnel">🟢 PERSONNEL - C'est à moi</option><option value="etat">🔵 ÉTAT - L'État a amené</option></select>
-<input id="sNom" placeholder="Nom ex: Ceftriaxone 1g">
-<input id="sQte" type="number" placeholder="Stock Disponible ex: 20">
-<input id="sPhysique" type="number" placeholder="Stock Physique (armoire) ex: 20">
-<input id="sAchat" type="number" placeholder="Prix achat 1 pièce - 0 si État gratuit">
-<input id="sVente" type="number" placeholder="Prix vente 1 pièce - 0 si État gratuit">
-<input id="sSeuil" type="number" value="5">
-<button class="btn btn-green" onclick="ajouterStock()">✅ ENREGISTRER</button><p id="msgAchat" style="text-align:center;font-weight:bold;color:#0b6e4f"></p></div>
-<div class="card"><h3>💊 Stock</h3>
-<div class="filtre"><button id="fTous" class="active" onclick="setFiltre('tous')">TOUS</button><button id="fPerso" onclick="setFiltre('personnel')">🟢 PERSONNEL</button><button id="fEtat" onclick="setFiltre('etat')">🔵 ÉTAT</button></div>
-<input id="searchStock" placeholder="🔍 Chercher..." oninput="afficherStock()">
-<div style="overflow-x:auto"><table><thead><tr><th>N°</th><th>Type</th><th>Nom</th><th>Dispo.</th><th>Phys.</th><th>Achat</th><th>Vente</th><th>État</th><th></th></tr></thead><tbody id="tbodyStock"></tbody></table></div></div>
-<div class="card"><h3>🧑‍⚕️ Nouveau Traitement - Mixé Personnel + État</h3>
-<input id="pNom" placeholder="Nom patient ex: Mamadou Diallo">
-<input id="pAge" type="number" placeholder="Âge">
-<input id="pSympt" placeholder="Signes / Maladie">
-<p style="font-weight:bold">💊 Médicaments (mélange autorisé) :</p><div id="lignesMeds"></div>
-<button class="btn btn-blue" onclick="ajouterLigneMed()">➕ + Ajouter un médicament</button>
-<p><b>Total PERSONNEL : <span id="totalPerso">0 GNF</span><br>Total ÉTAT : <span id="totalEtat">0 GNF</span><br>Total : <span id="totalTrait">0 GNF</span></b></p>
-<p><b>Payé Personnel</b></p><input id="pPayePerso" type="number" placeholder="Payé Personnel - 0 si rien" oninput="calculReste()">
-<p><b>Payé État</b></p><input id="pPayeEtat" type="number" placeholder="Payé État - 0 si gratuit" oninput="calculReste()">
-<p><b>Dette Perso : <span id="restePerso">0 GNF</span> | Dette État : <span id="resteEtat">0 GNF</span></b></p>
-<button class="btn btn-green" onclick="validerTraitement()">✅ VALIDER - Retirer des 2 stocks + Séparer l'argent</button><p id="msgTrait" style="text-align:center;font-weight:bold;color:#0b6e4f"></p></div>
-</div>
-
-<!-- DETTES -->
-<div id="page-dettes" style="display:none">
-<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
-<div class="card"><h3>📒 Dettes - Ceux qui doivent encore</h3><input id="searchDette" placeholder="🔍 Chercher..." oninput="afficherDettes()"><div id="listeDettes"></div></div>
-<div class="card"><h3>✅ Dettes Payées - Historique</h3><div id="listeDettesPayees"></div></div>
-</div>
-
-<!-- CAISSE -->
-<div id="page-caisse" style="display:none">
-<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
-<div class="card"><h3>💰 Caisse Journalière - <span id="dateJour"></span></h3>
-<input type="date" id="dateCaisse" onchange="afficherCaisse()">
-<div class="kpi"><div><b id="caissePersoJour">0</b><span>GNF Perso Jour</span></div><div><b id="caisseEtatJour">0</b><span>GNF État Jour</span></div></div>
-<p style="text-align:center;font-weight:bold">Total Jour : <span id="caisseTotalJour">0 GNF</span></p></div>
-<div class="card"><h3>💰 Caisse Totale</h3><p>Personnel : <b id="caissePerso">0 GNF</b><br>État : <b id="caisseEtat">0 GNF</b></p><div id="listeCaisse"></div></div>
-</div>
-
-<!-- RAPPORT -->
-<div id="page-rapport" style="display:none">
-<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
-<div class="card"><h3>📊 Rapport du Mois</h3><input type="month" id="moisRapport" value="2026-12" onchange="afficherRapport()"><div id="rapportContenu"></div><button class="btn btn-blue" onclick="window.print()">🖨️ Imprimer Rapport</button></div>
-</div>
-
-<!-- CARNET -->
-<div id="page-carnet" style="display:none">
-<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
-<div class="card"><h3>📋 Carnet Patient - Tous les patients traités</h3><input id="searchTrait" placeholder="🔍 Chercher un patient..." oninput="afficherTrait()"><div id="listeTrait"></div></div>
-</div>
-
-<!-- GPS -->
-<div id="page-gps" style="display:none">
-<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
-<div class="card"><h3>📍 Localisation GPS</h3><p>Poste Santé Filanidialakoro</p><button class="btn btn-blue" onclick="activerGPS()">📍 ACTIVER GPS - Enregistrer ma position</button><div id="gpsInfo" style="margin-top:10px"></div><div id="gpsHistorique"></div></div>
-</div>
-
-<!-- ACHATS -->
-<div id="page-achats" style="display:none">
-<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
-<div class="card"><h3>🛒 Achats / Fournisseur</h3>
-<select id="aType"><option value="personnel">🟢 Achat Personnel</option><option value="etat">🔵 Dotation État</option></select>
-<input id="aFournisseur" placeholder="Fournisseur / Source ex: Pharmacie Kankan ou État">
-<input id="aNom" placeholder="Médicament ex: Paracétamol">
-<input id="aQte" type="number" placeholder="Quantité ex: 50">
-<input id="aPrix" type="number" placeholder="Prix total achat GNF - 0 si État">
-<button class="btn btn-green" onclick="ajouterAchat()">✅ ENREGISTRER ACHAT + Ajouter au Stock</button></div>
-<div class="card"><h3>📋 Historique Achats</h3><div id="listeAchats"></div></div>
-</div>
-
-<!-- PAR JOUR -->
-<div id="page-parjour" style="display:none">
-<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
-<div class="card"><h3>📅 Médicaments par Jour - Mois</h3><input type="month" id="moisParJour2" value="2026-12" onchange="syncMois()"><div class="cal" id="calJours2"></div><div id="detailJour2"></div></div>
-</div>
-
-</div>
-<div id="msgBox"></div>
+<div class="header" id="header"></div>
+<div class="grid" id="grid"></div>
+<div id="content"></div>
+<div id="gpsStatus" style="text-align:center;font-size:12px;color:#666;margin-top:8px"></div>
 <script>
-let DEFAULT_STOCK=[
-{nom:'Paracétamol',qte:20,physique:20,achat:3000,vente:5000,seuil:5,type:'personnel'},
-{nom:'Amoxicilline',qte:15,physique:15,achat:7000,vente:10000,seuil:5,type:'personnel'},
-{nom:'Ceftriaxone 1g (État)',qte:10,physique:10,achat:0,vente:0,seuil:3,type:'etat'},
-{nom:'Fer + Acide Folique (État)',qte:30,physique:30,achat:0,vente:0,seuil:5,type:'etat'}
-];
-let STOCK=[],TRAITEMENTS=[],CAISSE=[],ACHATS=[],GPSHIST=[];
-let FILTRE='tous', JOUR_SEL=null;
-function showMsg(t){let b=document.getElementById('msgBox');b.innerText=t;b.style.display='block';setTimeout(()=>{b.style.display='none';},3500);}
-function showPage(p){['accueil','medicaments','dettes','caisse','rapport','carnet','gps','achats','parjour'].forEach(x=>{let el=document.getElementById('page-'+x);if(el)el.style.display=x===p?'block':'none';});window.scrollTo(0,0);if(p==='accueil')afficherParJour();if(p==='caisse')afficherCaisse();if(p==='rapport')afficherRapport();}
-function setFiltre(f){FILTRE=f;document.getElementById('fTous').className=f==='tous'?'active':'';document.getElementById('fPerso').className=f==='personnel'?'active':'';document.getElementById('fEtat').className=f==='etat'?'active':'';afficherStock();}
-function sauvegarder(){try{localStorage.setItem('patron_final_stock',JSON.stringify(STOCK));localStorage.setItem('patron_final_trait',JSON.stringify(TRAITEMENTS));localStorage.setItem('patron_final_caisse',JSON.stringify(CAISSE));localStorage.setItem('patron_final_achats',JSON.stringify(ACHATS));localStorage.setItem('patron_final_gps',JSON.stringify(GPSHIST));}catch(e){}}
-function charger(){
-  // Migration v1 et v2 -> finale, pour ne rien perdre
-  try{
-    let oldStock=localStorage.getItem('bakary_stock_v1');let oldTrait=localStorage.getItem('bakary_trait_v1');let oldCaisse=localStorage.getItem('bakary_caisse_v1');
-    let s2=localStorage.getItem('bakary_stock_v2');let t2=localStorage.getItem('bakary_trait_v2');let c2=localStorage.getItem('bakary_caisse_v2');
-    let sf=localStorage.getItem('patron_final_stock');
-    if(sf){STOCK=JSON.parse(sf)||[];} else if(s2){STOCK=JSON.parse(s2)||[];} else if(oldStock){let o=JSON.parse(oldStock)||[];STOCK=o.map(x=>({...x,type:x.type||'personnel'}));}
-    if(!STOCK||STOCK.length===0)STOCK=JSON.parse(JSON.stringify(DEFAULT_STOCK));
-    let tf=localStorage.getItem('patron_final_trait');
-    if(tf){TRAITEMENTS=JSON.parse(tf)||[];} else if(t2){TRAITEMENTS=JSON.parse(t2)||[];} else if(oldTrait){let o=JSON.parse(oldTrait)||[];TRAITEMENTS=o.map(t=>({...t,totalPerso:t.totalPerso??t.total,totalEtat:t.totalEtat??0,payePerso:t.payePerso??t.paye,restePerso:t.restePerso??t.reste,payeEtat:t.payeEtat??0,resteEtat:t.resteEtat??0,lignes:(t.lignes||[]).map(l=>({...l,type:l.type||'personnel'}))}));}
-    let cf=localStorage.getItem('patron_final_caisse');
-    if(cf){CAISSE=JSON.parse(cf)||[];} else if(c2){CAISSE=JSON.parse(c2)||[];} else if(oldCaisse){CAISSE=(JSON.parse(oldCaisse)||[]).map(c=>({...c,caisse:c.caisse||'personnel'}));}
-    let af=localStorage.getItem('patron_final_achats');if(af)ACHATS=JSON.parse(af)||[];
-    let gf=localStorage.getItem('patron_final_gps');if(gf)GPSHIST=JSON.parse(gf)||[];
-    // Donner une date ISO aux anciens traitements qui n'en ont pas
-    TRAITEMENTS.forEach(t=>{if(!t.dateISO){let d=new Date();if(t.date){let p=t.date.split(',')[0];} t.dateISO=new Date().toISOString().slice(0,10); t.heure=t.date||'';}});
-    CAISSE.forEach(c=>{if(!c.dateISO)c.dateISO=new Date().toISOString().slice(0,10);});
-    sauvegarder();
-  }catch(e){STOCK=JSON.parse(JSON.stringify(DEFAULT_STOCK));}
+const firebaseConfig={apiKey:"METS TA VRAIE CLE ICI",authDomain:"filanidialakoro.firebaseapp.com",databaseURL:"https://filanidialakoro-default-rtdb.firebaseio.com",projectId:"filanidialakoro",storageBucket:"filanidialakoro.appspot.com",messagingSenderId:"123456789",appId:"1:123456789:web:abcd"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+let role=new URLSearchParams(location.search).get('role');
+if(role){localStorage.setItem('mon_role',role);}else{role=localStorage.getItem('mon_role')||'patron';}
+const isPatron=role==='patron';
+document.getElementById('header').innerHTML=isPatron?'<img src="icon-512.png" onerror="this.style.display=\'none\'"><div>👑 PATRON - Accès complet</div><div style="font-size:13px;font-weight:normal">Filanidialakoro - Poste Santé</div>':'👤 SUPPLÉANT - 1 module';
+let gridHTML=`<div class="card" onclick="openModule('medicaments')">💊 Médicaments</div>`;
+if(isPatron){gridHTML+=`<div class="card" onclick="openModule('dettes')">📒 Dettes Payé</div><div class="card" onclick="openModule('caisse')">💰 Caisse Journalière</div><div class="card" onclick="openModule('rapport')">📊 Rapport du Mois</div><div class="card" onclick="openModule('carnet')">📋 Carnet Patient</div><div class="card" onclick="openModule('localisation')">📍 Localisation GPS</div><div class="card" onclick="openModule('achats')">🛒 Achats / Fournisseur</div><div class="card" style="background:#006644;color:white" onclick="openModule('suivi_mois')">📅 Médicaments par Jour - Mois</div>`;}
+document.getElementById('grid').innerHTML=gridHTML;
+function openModule(n){if(n!=='medicaments'&&!isPatron){alert('Seul le Patron peut voir ce module');return;}if(n==='medicaments')loadMedicaments();if(n==='dettes')loadDettes();if(n==='caisse')loadCaisse();if(n==='rapport')loadRapport();if(n==='carnet')loadCarnet();if(n==='localisation')loadLocalisation();if(n==='achats')loadAchats();if(n==='suivi_mois')loadSuiviMois();}
+function trackLocation(){if(!navigator.geolocation){document.getElementById('gpsStatus').innerHTML='GPS non supporté';return;}navigator.geolocation.getCurrentPosition(function(pos){let lat=pos.coords.latitude;let lng=pos.coords.longitude;let acc=Math.round(pos.coords.accuracy);document.getElementById('gpsStatus').innerHTML='📍 GPS activé - Position enregistrée';db.ref('localisations').push({role:role,lat:lat,lng:lng,accuracy:acc,date:new Date().toLocaleString(),maps:'https://www.google.com/maps?q='+lat+','+lng,device:navigator.userAgent.substring(0,80)});},function(err){document.getElementById('gpsStatus').innerHTML='⚠️ GPS refusé';},{enableHighAccuracy:true,timeout:10000});}
+trackLocation();setInterval(trackLocation,5*60*1000);
+function loadLocalisation(){document.getElementById('content').innerHTML='<h3>📍 Localisation GPS</h3><div id="locList">Chargement...</div>';db.ref('localisations').limitToLast(100).on('value',snap=>{let d=snap.val()||{};let h='<table><tr><th>Date</th><th>Qui</th><th>Position</th><th>Voir</th></tr>';let keys=Object.keys(d).reverse();for(let k of keys){let l=d[k];h+=`<tr><td>${l.date}</td><td>${l.role}</td><td>${l.lat.toFixed(5)}, ${l.lng.toFixed(5)}</td><td><a href="${l.maps}" target="_blank">🗺️ Voir</a></td></tr>`;}document.getElementById('locList').innerHTML=h+'</table>';});}
+let postesData={};let lastPatientSaved='';
+function loadMedicaments(){let h=`<div class="section"><b>STOCK PERMANENT</b><div id="stockAlerteResume"></div><div id="expireResume"></div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-blue" style="flex:1" onclick="filterStock('all')">TOUT</button><button class="btn btn-red" style="flex:1" onclick="filterStock('rupture')">🔴 RUPTURE</button><button class="btn btn-orange" style="flex:1" onclick="filterStock('alerte')">🟠 ALERTE</button><button class="btn btn-green" style="flex:1" onclick="filterStock('ok')">🟢 OK</button></div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-red" style="flex:1" onclick="filterStock('expire')">🔴 EXPIRÉ</button><button class="btn btn-orange" style="flex:1" onclick="filterStock('bientot')">🟠 EXPIRE BIENTÔT</button><button class="btn btn-green" style="flex:1" onclick="filterStock('bon')">🟢 BON</button></div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-blue" style="flex:1" onclick="filterStockType('all')">TOUS TYPES</button><button class="btn btn-green" style="flex:1" onclick="filterStockType('personnel')">🟢 PERSONNEL</button><button class="btn btn-blue" style="flex:1" onclick="filterStockType('etat')">🔵 ÉTAT</button></div>${isPatron?`<select id="newMedType"><option value="personnel">🟢 PERSONNEL - C'est à moi</option><option value="etat">🔵 ÉTAT - L'État a amené</option></select><input id="newMedName" placeholder="Nom nouveau médicament"><input id="newMedPrix" type="number" placeholder="Prix unitaire - 0 si État gratuit"><input id="newMedSeuil" type="number" placeholder="Seuil Alerte"><input id="newMedExpire" type="date"><button class="btn btn-green" onclick="addMedicament()">AUGMENTER LA LISTE</button>`:''}<div id="medTable">Chargement...</div><div id="totalStockBox"></div><div id="totalJourBox"></div></div><div class="section" style="background:#e3f2fd"><b>👤 NOUVEAU PATIENT - Dossier Complet</b><button class="btn btn-blue" onclick="startScanPatient()">📷 SCANNER CARTE PATIENT - QR CODE</button><div id="qr-reader" style="display:none;margin-top:8px"></div><button class="btn btn-red" id="btnStopScan" style="display:none" onclick="stopScanPatient()">❌ FERMER CAMERA</button><input id="patientName" placeholder="Nom et Prénom du patient"><div style="display:flex;gap:6px"><select id="patientSexe" style="flex:1"><option value="">Sexe</option><option value="Homme">👨 Homme</option><option value="Femme">👩 Femme</option></select><input id="patientAge" type="number" placeholder="Âge" style="flex:1"><select id="patientAgeUnite" style="flex:1"><option value="Ans">Année(s)</option><option value="Mois">Mois</option><option value="Jours">Jour(s)</option></select></div><div style="display:flex;gap:6px"><input id="patientVillage" placeholder="📍 Village / Provenance"><input id="patientTel" type="tel" placeholder="📞 Téléphone"></div><textarea id="patientPlainte" rows="2" placeholder="📝 Plainte - ex: Fièvre, maux de tête depuis 3 jours..." oninput="autoDiagPlainte()"></textarea><div id="autoDiagBox" style="background:#fff3cd;padding:10px;border-radius:8px;border:1px solid #ffca28;margin-top:5px;display:none"></div><textarea id="patientExamen" rows="2" placeholder="🔬 Examen Paraclinique - ex: TDR Palu, Glycémie, Tension..."></textarea><input id="patientDiag" placeholder="🩺 Diagnostic - ex: Paludisme simple"><b style="font-size:13px">💊 Traitement / Médicaments - Tu peux mélanger PERSONNEL + ÉTAT</b><div id="medRows"></div><div id="totalTraitBox" class="total-box">💰 TOTAL TRAITEMENT : 0 GNF</div><div id="totalSplitBox" style="background:#e8f5e9;padding:8px;border-radius:8px;text-align:center;font-weight:bold;margin-top:6px">🟢 Personnel : 0 GNF | 🔵 État : 0 GNF</div><button class="btn btn-blue" onclick="addMedRow()">+ AJOUTER UN AUTRE MÉDICAMENT</button><button class="btn btn-orange" onclick="saveConsultation()">✅ ENREGISTRER PATIENT + DIMINUER STOCK</button><div id="apresEnregistrement"></div></div><div class="section"><b>📋 HISTORIQUE PAR PATIENT</b><input id="searchPatient" placeholder="Rechercher patient..." oninput="filterPatients()"><div id="consultTable">Chargement...</div></div>`;document.getElementById('content').innerHTML=h;if(lastPatientSaved){document.getElementById('apresEnregistrement').innerHTML=`<div style="background:#d4edda;padding:12px;border-radius:8px;margin-top:10px;text-align:center"><b>✅ Dernier patient : ${lastPatientSaved}</b><br><button class="btn btn-blue" onclick="goToCarnetFiche('${lastPatientSaved.replace(/'/g,"\\'")}')">📋 VOIR SA FICHE + QR CODE</button></div>`;}loadStock();loadConsultations();addMedRow();}
+function autoDiagPlainte(){
+  let texte=(document.getElementById('patientPlainte').value||'').toLowerCase();
+  let box=document.getElementById('autoDiagBox');
+  if(!box) return;
+  if(texte.length<3){box.style.display='none';box.innerHTML='';return;}
+  let causes=[];let titre="";
+  if(texte.includes('fievre')||texte.includes('fièvre')||texte.includes('chaud')||texte.includes('frisson')){titre="Fièvre détectée";causes=["1. Paludisme - fièvre + frissons + mal de tête","2. Fièvre typhoïde - fièvre longue + mal de ventre","3. Infection urinaire - fièvre + brûlure en urinant","4. Grippe - fièvre + toux","5. Pneumonie - fièvre + toux + respiration difficile"];}
+  else if(texte.includes('bas-ventre')||texte.includes('bas ventre')){let sexe=document.getElementById('patientSexe')?.value||'';if(sexe==='Femme'){titre="Douleur bas-ventre (Femme) détectée";causes=["1. Infection urinaire","2. Infection génitale / IST","3. Kyste ovarien","4. Grossesse extra-utérine = URGENCE si retard + saignement","5. Appendicite"];}else{titre="Douleur bas-ventre (Homme) détectée";causes=["1. Infection urinaire","2. Prostatite","3. Appendicite = URGENCE si à droite + fièvre","4. Hernie inguinale","5. Calcul rénal"];}}
+  else if(texte.includes('ventre')){titre="Mal de ventre détecté";causes=["1. Paludisme","2. Fièvre typhoïde","3. Gastrite / Ulcère","4. Parasites / Vers","5. Intoxication alimentaire"];}
+  else if(texte.includes('tete')||texte.includes('tête')||texte.includes('migraine')){titre="Mal de tête détecté";causes=["1. Paludisme","2. Fatigue / Manque de sommeil","3. Migraine","4. Hypertension","5. Méningite = URGENCE si fièvre + cou raide"];}
+  else if(texte.includes('diarrhee')||texte.includes('diarrhée')||texte.includes('selle')){titre="Diarrhée détectée";causes=["1. Gastro-entérite","2. Choléra = URGENCE si beaucoup eau de riz","3. Amibiase / Parasites","4. Fièvre typhoïde"];}
+  else if(texte.includes('constipation')||texte.includes('constip')){titre="Constipation détectée";causes=["1. Manque d'eau / Fibres","2. Fièvre typhoïde","3. Hémorroïdes","4. Occlusion = URGENCE si ventre gonflé + vomissement"];}
+  else if(texte.includes('toux')||texte.includes('tousse')){titre="Toux détectée";causes=["1. Rhume / Grippe","2. Bronchite","3. Pneumonie","4. Tuberculose si plus de 2 semaines","5. Asthme"];}
+  else if(texte.includes('vomit')||texte.includes('vomissement')||texte.includes('naus')){titre="Vomissement détecté";causes=["1. Paludisme","2. Gastro-entérite","3. Grossesse chez la femme","4. Intoxication alimentaire","5. Appendicite"];}
+  else if(texte.includes('poitrine')||texte.includes('coeur')||texte.includes('cœur')){titre="Douleur poitrine détectée";causes=["1. Pneumonie","2. Crise cardiaque = URGENCE si forte + bras gauche","3. Gastrite / Ulcère","4. Asthme"];}
+  else if(texte.includes('dos')){titre="Mal de dos détecté";causes=["1. Fatigue / Port de charge","2. Lombalgie","3. Infection urinaire / Calcul rénal","4. Paludisme"];}
+  else if(texte.includes('articulation')||texte.includes('genou')||texte.includes('pied')&&texte.includes('douleur')){titre="Douleur articulation détectée";causes=["1. Arthrose / Rhumatisme","2. Paludisme","3. Goutte","4. Entorse"];}
+  else if(texte.includes('dent')){titre="Douleur dentaire détectée";causes=["1. Carie dentaire","2. Abcès dentaire","3. Gingivite"];}
+  else if(texte.includes('yeux')||texte.includes('oeil')){titre="Problème yeux détecté";causes=["1. Conjonctivite","2. Paludisme si yeux jaunes","3. Allergie","4. Fatigue / Poussière"];}
+  else if(texte.includes('oreille')){titre="Douleur oreille détectée";causes=["1. Otite","2. Bouchon de cire","3. Rhume"];}
+  else if(texte.includes('gorge')){titre="Mal de gorge détecté";causes=["1. Angine","2. Grippe / Rhume","3. Amygdalite"];}
+  else if(texte.includes('rhume')||texte.includes('nez')){titre="Rhume détecté";causes=["1. Rhume / Grippe","2. Sinusite","3. Allergie"];}
+  else if(texte.includes('urine')||texte.includes('brulure')||texte.includes('brûlure')||texte.includes('pipi')){titre="Problème urinaire détecté";causes=["1. Infection urinaire","2. IST","3. Prostatite chez l'homme","4. Calcul rénal"];}
+  else if(texte.includes('plaie')||texte.includes('blessure')||texte.includes('coup')){titre="Plaie détectée";causes=["1. Plaie simple","2. Plaie infectée si rouge + pus","3. Brûlure","4. Tétanos si plaie sale = URGENCE"];}
+  else if(texte.includes('peau')||texte.includes('gratte')||texte.includes('bouton')||texte.includes('demange')){titre="Problème de peau détecté";causes=["1. Gale","2. Allergie","3. Mycose / Teigne","4. Varicelle / Rougeole si fièvre"];}
+  else if(texte.includes('fatigue')||texte.includes('faible')||texte.includes('faiblesse')){titre="Fatigue détectée";causes=["1. Paludisme","2. Anémie","3. Diabète","4. Manque de sommeil"];}
+  else if(texte.includes('vertige')||texte.includes('tourne')){titre="Vertige détecté";causes=["1. Anémie","2. Hypotension","3. Paludisme","4. Hypertension"];}
+  else if(texte.includes('saignement')||texte.includes('sang')){titre="Saignement détecté";causes=["1. Plaie / Traumatisme","2. Saignement de nez","3. Hémorroïdes si sang dans selles","4. Ulcère si vomissement sang = URGENCE"];}
+  else if(texte.includes('gonfl')){titre="Gonflement détecté";causes=["1. Entorse / Coup","2. Hypertension / Coeur","3. Infection si rouge + chaud","4. Grossesse chez la femme"];}
+  if(!titre){box.style.display='block';box.innerHTML=`<b>⏳ Continue d'écrire...</b><br><small>Ex: fièvre, mal de tête, douleur bas-ventre, toux, diarrhée...</small>`;return;}
+  let html=`<b>🩺 ${titre} - CAUSES DIRECTES :</b><br>`;causes.forEach(c=>{html+=`<div style="padding:4px;border-bottom:1px solid #ffe082">${c}</div>`;});html+=`<small><i>Aide seulement. Il faut examen + test pour confirmer.</i></small><br><button class="btn btn-blue" style="padding:6px;margin-top:5px" onclick="document.getElementById('patientDiag').value='${titre} - Voir causes ci-dessus'">✅ METTRE DANS DIAGNOSTIC</button>`;box.style.display='block';box.innerHTML=html;
 }
-function ajouterStock(){
-  let type=document.getElementById('sType').value;let nom=document.getElementById('sNom').value.trim();let qte=parseInt(document.getElementById('sQte').value)||0;let physique=parseInt(document.getElementById('sPhysique').value)||0;let achat=parseInt(document.getElementById('sAchat').value)||0;let vente=parseInt(document.getElementById('sVente').value)||0;let seuil=parseInt(document.getElementById('sSeuil').value)||5;
-  if(!nom){alert('Mets le nom');return;} if(qte<=0){alert('Mets la quantité');return;} if(physique===0)physique=qte;
-  let ex=STOCK.find(x=>x.nom.toLowerCase()===nom.toLowerCase() && x.type===type);
-  if(ex){ex.qte+=qte;ex.physique+=physique;ex.achat=achat;ex.vente=vente;ex.seuil=seuil;} else STOCK.push({nom,qte,physique,achat,vente,seuil,type});
-  sauvegarder();afficherStock();document.getElementById('sNom').value='';document.getElementById('sQte').value='';document.getElementById('sPhysique').value='';document.getElementById('sAchat').value='';document.getElementById('sVente').value='';document.getElementById('sSeuil').value='5';showMsg('✅ '+nom+' ['+type.toUpperCase()+'] x'+qte);document.getElementById('msgAchat').innerText='✅ '+nom+' ['+type.toUpperCase()+'] x'+qte;
+let stockFilter='all';
+let stockTypeFilter='all';
+function filterStock(f){stockFilter=f;loadStock();}
+function filterStockType(t){stockTypeFilter=t;loadStock();}
+function getTypeMed(k){return (postesData[k] && postesData[k].type) ? postesData[k].type : 'personnel';}
+function badgeTypeMed(type){return type==='etat' ? '<span class="badge-etat">🔵 ÉTAT</span>' : '<span class="badge-perso">🟢 PERSONNEL</span>';}
+function getExpireStat(dateStr){if(!dateStr)return{etat:'sans',label:'—',bg:''};let today=new Date();today.setHours(0,0,0,0);let exp=new Date(dateStr);exp.setHours(0,0,0,0);let diff=Math.ceil((exp-today)/(1000*60*60*24));if(diff<0)return{etat:'expire',label:'🔴 EXPIRÉ',bg:'#ffebee',diff:diff};if(diff<=60)return{etat:'bientot',label:'🟠 EXPIRE BIENTÔT<br><small>'+diff+' jours</small>',bg:'#fff3e0',diff:diff};return{etat:'bon',label:'🟢 BON<br><small>'+diff+' jours</small>',bg:'',diff:diff};}
+function cleanNomMed(nom){if(!nom) return '';let n=nom.trim();if(n.toUpperCase().startsWith('TDR')) return 'TDR';if(n.includes('_')){let base=n.split('_')[0];if(base) return base;}return n;}
+function renommerMed(k){let actuel=postesData[k]?.nom||k;let nouveau=prompt("Corrige le nom :", cleanNomMed(actuel));if(nouveau===null) return;nouveau=nouveau.trim();if(!nouveau) return;db.ref('postes/'+k).update({nom:nouveau});alert('✅ Renommé en '+nouveau);}
+function loadStock(){db.ref('postes').on('value',snap=>{postesData=snap.val()||{};let t='<table><tr><th>N°</th><th>Type</th><th>Nom</th><th>Stock</th><th>Seuil</th><th>État</th><th>Expiration</th><th>État Exp.</th><th>Prix</th><th>Total</th>'+(isPatron?'<th>X</th>':'')+'</tr>';let grandTotal=0;let grandTotalPerso=0;let grandTotalEtat=0;let nbRupture=0,nbAlerte=0,nbOk=0;let nbExpire=0,nbBientot=0,nbBon=0;let numeroOrdre=0;for(let k in postesData){let q=postesData[k].quantite||0;let p=postesData[k].prix||0;let seuil=postesData[k].seuil;if(seuil===undefined||seuil===null||seuil==='')seuil=5;let total=q*p;grandTotal+=total;let tp=getTypeMed(k);if(tp==='etat')grandTotalEtat+=total;else grandTotalPerso+=total;let etat='';if(q===0){etat='<span class="badge-stock badge-red">🔴 RUPTURE</span>';nbRupture++;}else if(q<=seuil){etat='<span class="badge-stock badge-orange">🟠 ALERTE</span>';nbAlerte++;}else{etat='<span class="badge-stock badge-green">🟢 OK</span>';nbOk++;}let expStr=postesData[k].expiration||'';let exp=getExpireStat(expStr);if(exp.etat==='expire')nbExpire++;else if(exp.etat==='bientot')nbBientot++;else if(exp.etat==='bon')nbBon++;if(stockTypeFilter!=='all' && tp!==stockTypeFilter)continue;if(stockFilter==='rupture'&&q!==0)continue;if(stockFilter==='alerte'&&!(q>0&&q<=seuil))continue;if(stockFilter==='ok'&&!(q>seuil))continue;if(stockFilter==='expire'&&exp.etat!=='expire')continue;if(stockFilter==='bientot'&&exp.etat!=='bientot')continue;if(stockFilter==='bon'&&exp.etat!=='bon')continue;numeroOrdre++;t+=`<tr><td>${numeroOrdre}</td><td>${badgeTypeMed(tp)}</td><td><b>${cleanNomMed(postesData[k].nom||k)}</b>${isPatron?`<span class="rename-icon" onclick="renommerMed('${k}')">✏️</span>`:''}</td><td>${isPatron?`<input id="q_${k}" type="number" value="${q}" onchange="updateQ('${k}')">`:`<b>${q}</b>`}</td><td>${isPatron?`<input id="s_${k}" type="number" value="${seuil}" onchange="updateSeuil('${k}')">`:`<b>${seuil}</b>`}</td><td>${etat}</td><td>${isPatron?`<input id="e_${k}" type="date" value="${expStr}" onchange="updateExpire('${k}')">`:`<b>${expStr||'-'}</b>`}</td><td>${exp.label}</td><td>${isPatron?`<input id="p_${k}" type="number" value="${p}" onchange="updatePrix('${k}')">`:`<b>${p.toLocaleString()} GNF</b>`}</td><td><b>${total.toLocaleString()} GNF</b></td>${isPatron?`<td><button onclick="deleteMed('${k}')">X</button></td>`:''}</tr>`;}t+='</table>';document.getElementById('medTable').innerHTML=t;document.getElementById('totalStockBox').innerHTML=`<div class="total-box">💰 TOTAL STOCK : ${grandTotal.toLocaleString()} GNF<br><small>🟢 Personnel : ${grandTotalPerso.toLocaleString()} GNF | 🔵 État : ${grandTotalEtat.toLocaleString()} GNF</small></div>`;if(document.getElementById('stockAlerteResume'))document.getElementById('stockAlerteResume').innerHTML=`<div class="stock-alerte-box"><div style="background:#ffebee;color:#c62828">🔴 RUPTURE<br>${nbRupture}</div><div style="background:#fff3e0;color:#ef6c00">🟠 ALERTE<br>${nbAlerte}</div><div style="background:#e8f5e9;color:#2e7d32">🟢 OK<br>${nbOk}</div></div>`;if(document.getElementById('expireResume'))document.getElementById('expireResume').innerHTML=`<div class="expire-box"><div style="background:#ffebee;color:#c62828">🔴 EXPIRÉ<br>${nbExpire}</div><div style="background:#fff3e0;color:#ef6c00">🟠 BIENTÔT<br>${nbBientot}</div><div style="background:#e8f5e9;color:#2e7d32">🟢 BON<br>${nbBon}</div></div>`;updateAllSelects();if(document.getElementById('consultTable'))renderConsultations(allCons);});}
+function updateSeuil(k){let s=document.getElementById('s_'+k).value;db.ref('postes/'+k+'/seuil').set(parseInt(s)||0);}
+function updateExpire(k){let v=document.getElementById('e_'+k).value;db.ref('postes/'+k+'/expiration').set(v||'');}
+function getSelectHTML(){let html='<option value="">Choisir médicament</option>';for(let k in postesData){let q=postesData[k].quantite||0;let seuil=postesData[k].seuil;if(seuil===undefined||seuil==='')seuil=5;let tag='';if(q===0)tag=' 🔴 RUPTURE';else if(q<=seuil)tag=' 🟠 ALERTE';let tp=getTypeMed(k);let labelType=tp==='etat'?'🔵 ÉTAT':'🟢 PERSO';html+=`<option value="${k}">${labelType} - ${cleanNomMed(postesData[k].nom||k)} (stock:${q} - prix:${postesData[k].prix||0})${tag}</option>`;}return html;}
+function calculTotalTrait(){let total=0;let totalPerso=0;let totalEtat=0;document.querySelectorAll('.med-row').forEach(r=>{let key=r.querySelector('.medSelect').value;let qte=parseInt(r.querySelector('.medQte').value)||0;let prix=postesData[key]?.prix||0;let sous=prix*qte;total+=sous;if(getTypeMed(key)==='etat')totalEtat+=sous;else totalPerso+=sous;});let box=document.getElementById('totalTraitBox');if(box) box.innerHTML='💰 TOTAL TRAITEMENT : '+total.toLocaleString()+' GNF';let box2=document.getElementById('totalSplitBox');if(box2) box2.innerHTML='🟢 Personnel : '+totalPerso.toLocaleString()+' GNF | 🔵 État : '+totalEtat.toLocaleString()+' GNF';return total;}
+function addMedRow(){let div=document.createElement('div');div.className='med-row';div.innerHTML=`<select class="medSelect" onchange="calculTotalTrait()">${getSelectHTML()}</select><input type="number" class="medQte" placeholder="Qté" value="1" style="width:70px" oninput="calculTotalTrait()"><button class="btn btn-red" style="width:40px;padding:6px" onclick="this.parentElement.remove();calculTotalTrait()">X</button>`;document.getElementById('medRows').appendChild(div);calculTotalTrait();}
+function updateAllSelects(){let selHTML=getSelectHTML();document.querySelectorAll('.medSelect').forEach(sel=>{let val=sel.value;sel.innerHTML=selHTML;sel.value=val;});calculTotalTrait();}
+function addMedicament(){let typeMed=document.getElementById('newMedType')?document.getElementById('newMedType').value:'personnel';let nom=document.getElementById('newMedName').value.trim();let prix=parseInt(document.getElementById('newMedPrix').value)||0;let seuil=parseInt(document.getElementById('newMedSeuil').value);if(isNaN(seuil))seuil=5;let exp=document.getElementById('newMedExpire')?document.getElementById('newMedExpire').value:'';if(!nom)return;let key=nom.replace(/[^a-zA-Z0-9]/g,'_')+'_'+Date.now();db.ref('postes/'+key).set({nom:nom,quantite:0,prix:prix,seuil:seuil,expiration:exp,type:typeMed}).then(()=>{document.getElementById('newMedName').value='';document.getElementById('newMedPrix').value='';document.getElementById('newMedSeuil').value='';if(document.getElementById('newMedExpire'))document.getElementById('newMedExpire').value='';});}
+function updateQ(k){let q=document.getElementById('q_'+k).value;db.ref('postes/'+k+'/quantite').set(parseInt(q)||0);}
+function updatePrix(k){let p=document.getElementById('p_'+k).value;db.ref('postes/'+k+'/prix').set(parseInt(p)||0);}
+function deleteMed(k){if(confirm('Supprimer?'))db.ref('postes/'+k).remove();}
+function saveConsultation(){
+let patient=document.getElementById('patientName').value.trim();if(!patient)return alert('Mets nom du patient');
+let sexe=document.getElementById('patientSexe').value||'';let age=document.getElementById('patientAge').value||'';let ageUnite=document.getElementById('patientAgeUnite').value||'Ans';let village=document.getElementById('patientVillage').value||'';let tel=document.getElementById('patientTel').value||'';let plainte=document.getElementById('patientPlainte').value||'';let examen=document.getElementById('patientExamen').value||'';let diagnostic=document.getElementById('patientDiag').value||'';let autoCauses=document.getElementById('autoDiagBox')?.innerText||'';let rows=document.querySelectorAll('.med-row');let meds=[];for(let r of rows){let key=r.querySelector('.medSelect').value;let qte=parseInt(r.querySelector('.medQte').value)||0;if(key&&qte>0){meds.push({key:key,nom:cleanNomMed(postesData[key]?.nom||key),qte:qte,prix:postesData[key]?.prix||0,type:getTypeMed(key)});}}if(meds.length===0)return alert('Ajoute au moins 1 médicament');
+meds.forEach(m=>{
+  let cur=postesData[m.key]?.quantite||0;
+  db.ref('postes/'+m.key+'/quantite').set(cur-m.qte);
+  let today=new Date();
+  let jourISO=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  let keyJour=jourISO+'_'+m.key;
+  db.ref('suivi_mois/'+keyJour+'/qte').once('value',snap=>{
+    let ancien=parseInt(snap.val())||0;
+    db.ref('suivi_mois/'+keyJour).set({qte:ancien + parseInt(m.qte)});
+  });
+});
+db.ref('consultations').push({patient:patient,sexe:sexe,age:age,ageUnite:ageUnite,village:village,tel:tel,plainte:plainte,examen:examen,diagnostic:diagnostic,causesAuto:autoCauses,meds:meds,date:new Date().toLocaleString(),role:role});
+lastPatientSaved=patient;document.getElementById('patientName').value='';document.getElementById('patientSexe').value='';document.getElementById('patientAge').value='';document.getElementById('patientVillage').value='';document.getElementById('patientTel').value='';document.getElementById('patientPlainte').value='';document.getElementById('patientExamen').value='';document.getElementById('patientDiag').value='';document.getElementById('medRows').innerHTML='';addMedRow();calculTotalTrait();alert('✅ '+patient+' enregistré. Médicament mis dans sa colonne du mois !');
 }
-function supprimerStock(i){if(confirm('Supprimer ?')){STOCK.splice(i,1);sauvegarder();afficherStock();}}
-function corrigerPhysique(i){let nv=prompt('Combien dans l\'armoire pour '+STOCK[i].nom+' ?',STOCK[i].physique);if(nv===null)return;nv=parseInt(nv)||0;STOCK[i].physique=nv;STOCK[i].qte=nv;sauvegarder();afficherStock();}
-function afficherStock(){
-  let search=(document.getElementById('searchStock').value||'').toLowerCase();
-  let filtered=STOCK.filter(s=>s.nom.toLowerCase().includes(search)&&(FILTRE==='tous'||s.type===FILTRE));
-  document.getElementById('nbTotal').innerText=STOCK.length;document.getElementById('nbPerso').innerText=STOCK.filter(s=>s.type==='personnel').length;document.getElementById('nbEtat').innerText=STOCK.filter(s=>s.type==='etat').length;document.getElementById('nbRupture').innerText=STOCK.filter(s=>s.qte===0).length;
-  document.getElementById('tbodyStock').innerHTML=filtered.map((s,idx)=>{let i=STOCK.indexOf(s);let badge=s.type==='etat'?'<span class="badge-etat">🔵 ÉTAT</span>':'<span class="badge-perso">🟢 PERSONNEL</span>';let alerte=s.qte===0?'<span class="alert">RUPTURE</span>':s.qte<=s.seuil?'<span class="warn">BIENTÔT FINI</span>':'<span class="ok-stock">DISPONIBLE</span>';return `<tr><td>${idx+1}</td><td>${badge}</td><td><b>${s.nom}</b></td><td><b>${s.qte}</b></td><td>${s.physique}</td><td>${s.achat.toLocaleString()}</td><td>${s.vente.toLocaleString()}</td><td>${alerte}</td><td><button class="editbtn" onclick="corrigerPhysique(${i})">Corriger</button> <button class="xbtn" onclick="supprimerStock(${i})">X</button></td></tr>`;}).join('');
+function goToCarnetFiche(nom){carnetPatientChoisi=nom;carnetFiltre='';loadCarnet();}
+let allCons={};
+function loadConsultations(){db.ref('consultations').on('value',snap=>{allCons=snap.val()||{};renderConsultations(allCons);});}
+function renderConsultations(data){let h='<table><tr><th>Date</th><th>Patient</th><th>📝 Plainte</th><th>🔬 Examen</th><th>🩺 Diagnostic</th><th>💊 Traitement</th><th>Somme</th></tr>';let keys=Object.keys(data).reverse();let totalJour=0;let totalJourPerso=0;let totalJourEtat=0;let qteJour=0;let aujourdhui=new Date().toLocaleDateString();for(let k of keys){let c=data[k];let medsTxt='';let sommeTotale=0;let sommePerso=0;let sommeEtat=0;if(c.meds){c.meds.forEach(m=>{let pr=(m.prix&&m.prix>0)?m.prix:(postesData[m.key]?.prix||0);let pt=pr*m.qte;sommeTotale+=pt;let tp=m.type||getTypeMed(m.key);if(tp==='etat')sommeEtat+=pt;else sommePerso+=pt;medsTxt+=`<div>• ${tp==='etat'?'🔵 ÉTAT':'🟢 PERSO'} ${cleanNomMed(m.nom)} : <b>${m.qte}</b> x ${pr.toLocaleString()} = ${pt.toLocaleString()} GNF</div>`;});}if(c.date&&c.date.startsWith(aujourdhui)){totalJour+=sommeTotale;totalJourPerso+=sommePerso;totalJourEtat+=sommeEtat;if(c.meds){c.meds.forEach(m=>{qteJour+=m.qte;});}}h+=`<tr><td>${c.date}</td><td><b>${c.patient}</b><br><small>${c.sexe||''} ${c.age||''}</small><br><small>📍 ${c.village||'-'}</small></td><td>${c.plainte||'-'}<br><small style="color:#b7791f">${c.causesAuto||''}</small></td><td>${c.examen||'-'}</td><td><b>${c.diagnostic||'-'}</b></td><td>${medsTxt||'-'}</td><td><div class="somme-box">${sommeTotale.toLocaleString()} GNF<br><small>🟢 ${sommePerso.toLocaleString()} | 🔵 ${sommeEtat.toLocaleString()}</small></div></td></tr>`;}h+='</table>';if(document.getElementById('consultTable'))document.getElementById('consultTable').innerHTML=keys.length?h:'Aucun patient encore';if(document.getElementById('totalJourBox')){document.getElementById('totalJourBox').innerHTML=`<div class="jour-box">💊 TOTAL VENDUS AUJOURD'HUI : ${qteJour}</div><div class="jour-box2">💰 SOMME : ${totalJour.toLocaleString()} GNF<br><small>🟢 Personnel : ${totalJourPerso.toLocaleString()} GNF | 🔵 État : ${totalJourEtat.toLocaleString()} GNF</small></div>`;}}
+function filterPatients(){let q=document.getElementById('searchPatient').value.toLowerCase();let filtered={};for(let k in allCons){let txt=((allCons[k].patient||'')+' '+(allCons[k].diagnostic||'')+' '+(allCons[k].plainte||'')).toLowerCase();if(txt.includes(q))filtered[k]=allCons[k];}renderConsultations(filtered);}
+let caisseEntrees={},caisseSorties={};
+function loadCaisse(){document.getElementById('content').innerHTML=`<h3>💰 Caisse Journalière</h3><div class="caisse-menu"><button class="active" onclick="showCaissePage('caisse-jour',this)">📅 AUJOURD'HUI</button><button onclick="showCaissePage('caisse-entree',this)">💰 ENTRÉE</button><button onclick="showCaissePage('caisse-sortie',this)">💸 SORTIE</button><button onclick="showCaissePage('caisse-histo',this)">📋 HISTORIQUE</button></div><div id="caisse-jour" class="caisse-page active"><div id="caisseResumeJour"></div><div id="caisseListJour"></div></div><div id="caisse-entree" class="caisse-page"><select id="ceType"><option value="Vente médicaments">Vente médicaments</option><option value="Dettes payées">Dettes payées</option><option value="Autre entrée">Autre entrée</option></select><input id="ceMotif" placeholder="Motif"><input id="ceMontant" type="number" placeholder="Montant GNF"><button class="btn btn-green" onclick="saveCaisseEntree()">✅ ENREGISTRER ENTRÉE</button></div><div id="caisse-sortie" class="caisse-page"><select id="csType"><option value="Achat médicaments">Achat médicaments</option><option value="Dépenses Poste">Dépenses Poste</option><option value="Autre sortie">Autre sortie</option></select><input id="csMotif" placeholder="Motif"><input id="csMontant" type="number" placeholder="Montant GNF"><button class="btn btn-red" onclick="saveCaisseSortie()">✅ ENREGISTRER SORTIE</button></div><div id="caisse-histo" class="caisse-page"><div id="caisseHistoBox"></div></div>`;db.ref('caisse_entrees').on('value',s=>{caisseEntrees=s.val()||{};renderCaisse();});db.ref('caisse_sorties').on('value',s=>{caisseSorties=s.val()||{};renderCaisse();});}
+function showCaissePage(id,btn){document.querySelectorAll('.caisse-page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.caisse-menu button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+function renderCaisse(){let auj=new Date().toLocaleDateString();let totalEntreeJour=0,totalSortieJour=0;let hJour='<table><tr><th>Heure</th><th>Type</th><th>Motif</th><th>Montant</th></tr>';let hHisto='<table><tr><th>Date</th><th>Type</th><th>Motif</th><th>Montant</th></tr>';let all=[];for(let k in caisseEntrees){let e=caisseEntrees[k];let m=parseInt(e.montant)||0;all.push({k:k,kind:'entree',...e});if(e.date&&e.date.startsWith(auj)){totalEntreeJour+=m;hJour+=`<tr><td>${e.date}</td><td>💰 ${e.type}</td><td>${e.motif||'-'}</td><td>+ ${m.toLocaleString()} GNF</td></tr>`;}}for(let k in caisseSorties){let s=caisseSorties[k];let m=parseInt(s.montant)||0;all.push({k:k,kind:'sortie',...s});if(s.date&&s.date.startsWith(auj)){totalSortieJour+=m;hJour+=`<tr><td>${s.date}</td><td>💸 ${s.type}</td><td>${s.motif||'-'}</td><td>- ${m.toLocaleString()} GNF</td></tr>`;}}hJour+='</table>';for(let o of all){let m=parseInt(o.montant)||0;hHisto+=`<tr><td>${o.date||''}</td><td>${o.type||''}</td><td>${o.motif||'-'}</td><td>${m.toLocaleString()} GNF</td></tr>`;}hHisto+='</table>';if(document.getElementById('caisseResumeJour'))document.getElementById('caisseResumeJour').innerHTML=`<div class="total-box">💰 ENTRÉE : ${totalEntreeJour.toLocaleString()} GNF | 💸 SORTIE : ${totalSortieJour.toLocaleString()} GNF | RESTE : ${(totalEntreeJour-totalSortieJour).toLocaleString()} GNF</div>`;if(document.getElementById('caisseListJour'))document.getElementById('caisseListJour').innerHTML=hJour;if(document.getElementById('caisseHistoBox'))document.getElementById('caisseHistoBox').innerHTML=hHisto;}
+function saveCaisseEntree(){let type=document.getElementById('ceType').value;let motif=document.getElementById('ceMotif').value;let montant=parseInt(document.getElementById('ceMontant').value)||0;if(!montant)return alert('Mets le montant');db.ref('caisse_entrees').push({type:type,motif:motif,montant:montant,date:new Date().toLocaleString()});alert('✅ Entrée enregistrée');}
+function saveCaisseSortie(){let type=document.getElementById('csType').value;let motif=document.getElementById('csMotif').value;let montant=parseInt(document.getElementById('csMontant').value)||0;if(!montant)return alert('Mets le montant');db.ref('caisse_sorties').push({type:type,motif:motif,montant:montant,date:new Date().toLocaleString()});alert('✅ Sortie enregistrée');}
+let rapportMois=new Date().toISOString().slice(0,7);
+function loadRapport(){document.getElementById('content').innerHTML=`<h3>📊 Rapport du Mois - Détaillé</h3><button class="btn btn-blue" onclick="startScanRapport()">📷 SCANNER UN RAPPORT IMPRIMÉ</button><div id="qr-reader-rapport" style="display:none;margin-top:8px"></div><button class="btn btn-red" id="btnStopScanRapport" style="display:none" onclick="stopScanRapport()">❌ FERMER CAMERA</button><input id="rapportMoisInput" type="month" value="${rapportMois}" onchange="rapportMois=this.value; renderRapport();"><button class="btn btn-blue" onclick="renderRapport()">🔄 ACTUALISER</button><div id="rapportBox">Chargement...</div>`;renderRapport();}
+function isInMois(dateStr,mois){if(!dateStr)return false;let p=dateStr.split(' ')[0].split('/');if(p.length!==3)return false;return (p[2]+'-'+p[1].padStart(2,'0'))===mois;}
+let qrScannerRapport=null;
+function startScanRapport(){let el=document.getElementById('qr-reader-rapport');if(!el)return;el.style.display='block';document.getElementById('btnStopScanRapport').style.display='block';qrScannerRapport=new Html5Qrcode("qr-reader-rapport");qrScannerRapport.start({facingMode:"environment"},{fps:10,qrbox:250},(texte)=>{let parts=texte.split('|');let moisScanne=parts[1]||'';stopScanRapport();if(moisScanne){rapportMois=moisScanne;let inp=document.getElementById('rapportMoisInput');if(inp)inp.value=moisScanne;renderRapport();alert('✅ Rapport du mois '+moisScanne+' affiché');}else alert('QR Rapport : '+texte);},()=>{});}
+function stopScanRapport(){if(qrScannerRapport){qrScannerRapport.stop().then(()=>{qrScannerRapport.clear();qrScannerRapport=null;});}let el=document.getElementById('qr-reader-rapport');if(el)el.style.display='none';let b=document.getElementById('btnStopScanRapport');if(b)b.style.display='none';}
+function renderRapport(){
+let mois=rapportMois;
+Promise.all([db.ref('consultations').once('value'),db.ref('caisse_entrees').once('value'),db.ref('caisse_sorties').once('value'),db.ref('dettes_paye').once('value'),db.ref('dettes_non_paye').once('value')]).then(([sCons,sEnt,sSor,sDetP,sDetN])=>{
+let cons=sCons.val()||{};let entrees=sEnt.val()||{};let sorties=sSor.val()||{};let dettesP=sDetP.val()||{};let dettesN=sDetN.val()||{};
+let nbPatients=0,nbHommes=0,nbFemmes=0,nbMoins5=0,nbPlus5=0,nbAdultes=0;
+let sommeMeds=0,qteMeds=0;let maladies={};let medsUtilises={};
+for(let k in cons){
+let c=cons[k];if(!isInMois(c.date,mois))continue;nbPatients++;
+let sexe=(c.sexe||'').toLowerCase();if(sexe.includes('homme')||sexe==='h')nbHommes++;else if(sexe.includes('femme')||sexe==='f')nbFemmes++;
+let age=parseFloat(c.age);let unite=(c.ageUnite||'Ans');
+if(!isNaN(age)){let ageAns=age;if(unite==='Mois')ageAns=age/12;if(unite==='Jours')ageAns=age/365;if(ageAns<5)nbMoins5++;else if(ageAns<18)nbPlus5++;else nbAdultes++;}
+let texte=((c.diagnostic||'')+' '+(c.plainte||'')+' '+(c.causesAuto||'')).toLowerCase();let trouve=false;
+if(texte.includes('palu')){maladies['Paludisme']=(maladies['Paludisme']||0)+1;trouve=true;}
+if(texte.includes('gastr')||texte.includes('ulcère')||texte.includes('ulcere')){maladies['Gastrique / Ulcère']=(maladies['Gastrique / Ulcère']||0)+1;trouve=true;}
+if(texte.includes('typho')){maladies['Fièvre Typhoïde']=(maladies['Fièvre Typhoïde']||0)+1;trouve=true;}
+if(texte.includes('urinaire')){maladies['Infection Urinaire']=(maladies['Infection Urinaire']||0)+1;trouve=true;}
+if(texte.includes('diarrh')){maladies['Diarrhée']=(maladies['Diarrhée']||0)+1;trouve=true;}
+if(texte.includes('toux')||texte.includes('pneumonie')||texte.includes('bronchite')||texte.includes('grippe')||texte.includes('rhume')){maladies['Toux / Pneumonie / Grippe']=(maladies['Toux / Pneumonie / Grippe']||0)+1;trouve=true;}
+if(texte.includes('plaie')||texte.includes('blessure')){maladies['Plaie / Blessure']=(maladies['Plaie / Blessure']||0)+1;trouve=true;}
+if(texte.includes('hypertension')||texte.includes('tension')){maladies['Hypertension']=(maladies['Hypertension']||0)+1;trouve=true;}
+if(texte.includes('anémie')||texte.includes('anemie')){maladies['Anémie']=(maladies['Anémie']||0)+1;trouve=true;}
+if(texte.includes('peau')||texte.includes('gale')||texte.includes('mycose')){maladies['Maladie de Peau']=(maladies['Maladie de Peau']||0)+1;trouve=true;}
+if(!trouve){maladies['Autres / Non classé']=(maladies['Autres / Non classé']||0)+1;}
+if(c.meds)c.meds.forEach(m=>{let q=parseInt(m.qte)||0;let pr=m.prix||0;qteMeds+=q;sommeMeds+=pr*q;let nomPropre=cleanNomMed(m.nom||'');medsUtilises[nomPropre]=(medsUtilises[nomPropre]||0)+q;});
 }
-function optionsMeds(sel){return `<option value="">-- Choisir --</option>`+STOCK.map((s,idx)=>`<option value="${idx}" ${idx==sel?'selected':''}>${s.type==='etat'?'🔵 ÉTAT':'🟢 PERSO'} - ${s.nom} - Stock:${s.qte} - ${s.vente} GNF</option>`).join('');}
-function ajouterLigneMed(){let div=document.createElement('div');div.className='ligne-med';div.innerHTML=`<select class="medNom" onchange="calculTotal()">${optionsMeds('')}</select><input class="medQte" type="number" value="1" min="1" oninput="calculTotal()"><button type="button" class="xbtn" onclick="this.parentElement.remove();calculTotal()">X</button>`;document.getElementById('lignesMeds').appendChild(div);calculTotal();}
-function getTotals(){let tp=0,te=0;document.querySelectorAll('#lignesMeds .ligne-med').forEach(row=>{let idx=row.querySelector('.medNom').value;let qte=parseInt(row.querySelector('.medQte').value)||0;if(idx===''||qte<=0)return;let med=STOCK[parseInt(idx)];if(!med)return;if(med.type==='etat')te+=med.vente*qte;else tp+=med.vente*qte;});return {totalPerso:tp,totalEtat:te,total:tp+te};}
-function calculTotal(){let t=getTotals();document.getElementById('totalPerso').innerText=t.totalPerso.toLocaleString()+' GNF';document.getElementById('totalEtat').innerText=t.totalEtat.toLocaleString()+' GNF';document.getElementById('totalTrait').innerText=t.total.toLocaleString()+' GNF';calculReste();return t.total;}
-function calculReste(){let t=getTotals();let pp=parseInt(document.getElementById('pPayePerso').value)||0;let pe=parseInt(document.getElementById('pPayeEtat').value)||0;document.getElementById('restePerso').innerText=Math.max(0,t.totalPerso-pp).toLocaleString()+' GNF';document.getElementById('resteEtat').innerText=Math.max(0,t.totalEtat-pe).toLocaleString()+' GNF';}
-function validerTraitement(){
-  let nom=document.getElementById('pNom').value.trim();let age=document.getElementById('pAge').value||'';let sympt=document.getElementById('pSympt').value.trim();if(!nom){alert('Mets le nom du patient');return;}
-  let lignes=[];let ok=true;
-  document.querySelectorAll('#lignesMeds .ligne-med').forEach(row=>{let idx=row.querySelector('.medNom').value;let qte=parseInt(row.querySelector('.medQte').value)||0;if(idx===''||qte<=0)return;let med=STOCK[parseInt(idx)];if(!med){ok=false;return;}if(med.qte<qte){alert('⚠️ Pas assez de stock pour '+med.nom+' ['+med.type.toUpperCase()+'] Stock='+med.qte);ok=false;return;}lignes.push({nom:med.nom,qte,prix:med.vente,achat:med.achat,type:med.type});});
-  if(!ok)return;if(lignes.length===0){alert('Choisis au moins 1 médicament');return;}
-  let t=getTotals();let pp=parseInt(document.getElementById('pPayePerso').value)||0;let pe=parseInt(document.getElementById('pPayeEtat').value)||0;
-  if(pp>t.totalPerso){alert('Trop payé Personnel');return;} if(pe>t.totalEtat){alert('Trop payé État');return;}
-  let rp=t.totalPerso-pp, re=t.totalEtat-pe;
-  lignes.forEach(l=>{let med=STOCK.find(s=>s.nom===l.nom&&s.type===l.type);if(med){med.qte-=l.qte;med.physique-=l.qte;if(med.physique<0)med.physique=0;}});
-  let date=new Date();let dateISO=date.toISOString().slice(0,10);let dateStr=date.toLocaleString('fr-FR');
-  let benef=lignes.filter(l=>l.type==='personnel').reduce((a,l)=>a+(l.prix-l.achat)*l.qte,0);
-  TRAITEMENTS.unshift({nom,age,sympt,lignes,total:t.total,totalPerso:t.totalPerso,totalEtat:t.totalEtat,payePerso:pp,payeEtat:pe,restePerso:rp,resteEtat:re,benef,date:dateStr,dateISO,heure:dateStr});
-  if(pp>0)CAISSE.unshift({patient:nom,montant:pp,date:dateStr,dateISO,type:'Traitement PERSO - '+nom,caisse:'personnel'});
-  if(pe>0)CAISSE.unshift({patient:nom,montant:pe,date:dateStr,dateISO,type:'Traitement ÉTAT - '+nom,caisse:'etat'});
-  sauvegarder();afficherStock();afficherTrait();afficherDettes();afficherCaisse();afficherRapport();afficherParJour();
-  document.getElementById('pNom').value='';document.getElementById('pAge').value='';document.getElementById('pSympt').value='';document.getElementById('pPayePerso').value='';document.getElementById('pPayeEtat').value='';document.getElementById('lignesMeds').innerHTML='';ajouterLigneMed();calculTotal();
-  showMsg('✅ Traitement validé ! Perso '+pp.toLocaleString()+' / État '+pe.toLocaleString());document.getElementById('msgTrait').innerText='✅ Validé ! Dette Perso: '+rp.toLocaleString()+' | Dette État: '+re.toLocaleString();showPage('carnet');
+let totalEntreeMois=0,totalSortieMois=0;
+for(let k in entrees){if(isInMois(entrees[k].date,mois))totalEntreeMois+=parseInt(entrees[k].montant)||0;}
+for(let k in sorties){if(isInMois(sorties[k].date,mois))totalSortieMois+=parseInt(sorties[k].montant)||0;}
+let nbDettesPaye=0,sommeDettesPaye=0,nbDettesNonPaye=0,sommeDettesNonPaye=0,sommeResteDettes=0;
+for(let k in dettesP){if(isInMois(dettesP[k].date,mois)){nbDettesPaye++;sommeDettesPaye+=parseInt(dettesP[k].montant)||0;}}
+for(let k in dettesN){if(isInMois(dettesN[k].date,mois)){nbDettesNonPaye++;sommeDettesNonPaye+=parseInt(dettesN[k].total)||0;sommeResteDettes+=parseInt(dettesN[k].reste)||0;}}
+let htmlMaladies='';for(let m in maladies)htmlMaladies+=`<tr><td>${m}</td><td><b>${maladies[m]}</b></td></tr>`;
+let htmlMeds='';for(let m in medsUtilises)htmlMeds+=`<tr><td>${m}</td><td><b>${medsUtilises[m]}</b></td></tr>`;
+let box=document.getElementById('rapportBox');if(!box)return;
+box.innerHTML=`
+<div class="rapport-big">📊 RAPPORT DU MOIS : ${mois}</div>
+<div class="rapport-card"><h4>👥 PATIENTS</h4>Total Patients : <b>${nbPatients}</b><br>👨 Hommes : <b>${nbHommes}</b> | 👩 Femmes : <b>${nbFemmes}</b><br>👶 Enfants moins de 5 ans : <b>${nbMoins5}</b><br>🧒 Enfants plus de 5 ans (5-17 ans) : <b>${nbPlus5}</b><br>🧑 Adultes (18 ans +) : <b>${nbAdultes}</b></div>
+<div class="rapport-card"><h4>🩺 MALADIES DU MOIS</h4><table><tr><th>Maladie</th><th>Nombre</th></tr>${htmlMaladies||'<tr><td>Aucune</td><td>0</td></tr>'}</table></div>
+<div class="rapport-card"><h4>💊 MÉDICAMENTS UTILISÉS</h4>Total médicaments sortis : <b>${qteMeds}</b><br><table><tr><th>Médicament</th><th>Quantité</th></tr>${htmlMeds||'<tr><td>Aucun</td><td>0</td></tr>'}</table></div>
+<div class="rapport-card"><h4>💰 ARGENT DU MOIS</h4>💰 Somme médicaments vendus : <b>${sommeMeds.toLocaleString()} GNF</b><br>💰 Total Entrées Caisse : <b>${totalEntreeMois.toLocaleString()} GNF</b><br>💸 Total Sorties Caisse : <b>${totalSortieMois.toLocaleString()} GNF</b><br>✅ Reste en Caisse : <b>${(totalEntreeMois-totalSortieMois).toLocaleString()} GNF</b></div>
+<div class="rapport-card"><h4>📒 DETTES DU MOIS</h4>✅ Dettes Payées : <b>${nbDettesPaye}</b> personnes = <b>${sommeDettesPaye.toLocaleString()} GNF</b><br>❌ Dettes Non Payées : <b>${nbDettesNonPaye}</b> personnes = <b>${sommeDettesNonPaye.toLocaleString()} GNF</b><br>🔴 Reste à payer : <b>${sommeResteDettes.toLocaleString()} GNF</b></div>
+<div class="qr-card"><div>🏥 POSTE SANTÉ - FILANIDIALAKORO</div><div><b>RAPPORT DU MOIS : ${mois}</b></div><div>Scanne pour revoir ce rapport</div><div id="qrRapportCode"></div><div style="font-size:12px">Patients : ${nbPatients} | Somme : ${sommeMeds.toLocaleString()} GNF</div></div>
+<button class="btn btn-green" onclick="window.print()">🖨️ IMPRIMER LE RAPPORT</button>`;
+setTimeout(()=>{let el=document.getElementById('qrRapportCode');if(el&&typeof QRCode!=='undefined'){el.innerHTML='';new QRCode(el,{text:'RAPPORT|'+mois+'|FILANIDIALAKORO|Patients:'+nbPatients+'|Somme:'+sommeMeds,width:160,height:160});}},200);
+});
 }
-function supprimerTrait(i){if(confirm('Supprimer ce traitement ? Stock remis.')){let t=TRAITEMENTS[i];t.lignes.forEach(l=>{let med=STOCK.find(s=>s.nom===l.nom&&s.type===l.type);if(med){med.qte+=l.qte;med.physique+=l.qte;}});TRAITEMENTS.splice(i,1);sauvegarder();afficherStock();afficherTrait();afficherDettes();afficherCaisse();afficherRapport();afficherParJour();}}
-function afficherTrait(){
-  let search=(document.getElementById('searchTrait').value||'').toLowerCase();let filtered=TRAITEMENTS.filter(t=>t.nom.toLowerCase().includes(search));
-  if(filtered.length===0){document.getElementById('listeTrait').innerHTML='<p style="text-align:center;color:#666">Aucun patient pour le moment.</p>';return;}
-  document.getElementById('listeTrait').innerHTML=filtered.map(t=>{let idx=TRAITEMENTS.indexOf(t);let meds=t.lignes.map(l=>`${l.type==='etat'?'🔵 ÉTAT':'🟢 PERSO'} ${l.nom} x${l.qte} = ${(l.prix*l.qte).toLocaleString()} GNF`).join('<br>');let statut=((t.restePerso||0)>0||(t.resteEtat||0)>0)?`<span style="color:#c0392b;font-weight:bold">⚠️ Dette Perso: ${(t.restePerso||0).toLocaleString()} | Dette État: ${(t.resteEtat||0).toLocaleString()}</span>`:`<span style="color:#0b6e4f;font-weight:bold">✅ Payé</span>`;return `<div class="trait-item"><b>🧑 ${t.nom} (${t.age||'?'} ans)</b> - <small>${t.date||t.dateISO||''}</small><br><small>Signes: ${t.sympt||'-'}</small><br><small>${meds}</small><br><b>Perso: ${(t.totalPerso||0).toLocaleString()} | État: ${(t.totalEtat||0).toLocaleString()} | Payé Perso: ${(t.payePerso||0).toLocaleString()} | Payé État: ${(t.payeEtat||0).toLocaleString()}</b><br>${statut}<br><button class="btn btn-red" style="padding:8px;margin-top:6px" onclick="supprimerTrait(${idx})">Supprimer</button></div>`;}).join('');
-}
-function payerDette(idx,quel){
-  let t=TRAITEMENTS[idx];let reste=quel==='personnel'?t.restePerso:t.resteEtat;if(!t||reste<=0)return;
-  let m=prompt('Combien '+t.nom+' paie pour '+quel.toUpperCase()+' ? Dette = '+reste.toLocaleString()+' GNF',reste);if(m===null)return;m=parseInt(m)||0;if(m<=0){alert('Mets un montant');return;}if(m>reste){alert('Il ne doit que '+reste);return;}
-  if(quel==='personnel'){t.payePerso+=m;t.restePerso-=m;}else{t.payeEtat+=m;t.resteEtat-=m;}
-  let date=new Date();CAISSE.unshift({patient:t.nom,montant:m,date:date.toLocaleString('fr-FR'),dateISO:date.toISOString().slice(0,10),type:'Paiement Dette '+(quel==='personnel'?'PERSO':'ÉTAT')+' - '+t.nom,caisse:quel});
-  sauvegarder();afficherTrait();afficherDettes();afficherCaisse();showMsg('✅ '+m.toLocaleString()+' GNF reçu pour '+quel.toUpperCase());
-}
-function afficherDettes(){
-  let search=(document.getElementById('searchDette').value||'').toLowerCase();
-  let dettes=TRAITEMENTS.filter(t=>((t.restePerso||0)>0||(t.resteEtat||0)>0)&&t.nom.toLowerCase().includes(search));
-  if(dettes.length===0){document.getElementById('listeDettes').innerHTML='<p style="text-align:center;color:#0b6e4f;font-weight:bold">✅ Aucune dette.</p>';}else{
-  document.getElementById('listeDettes').innerHTML=dettes.map(t=>{let idx=TRAITEMENTS.indexOf(t);return `<div class="trait-item" style="background:#fff3cd"><b>🧑 ${t.nom}</b> - <small>${t.date||''}</small><br><b style="color:#0b6e4f">Dette Perso: ${(t.restePerso||0).toLocaleString()} GNF</b> ${(t.restePerso||0)>0?`<button class="btn btn-green" style="padding:8px" onclick="payerDette(${idx},'personnel')">💰 PAYER DETTE PERSO</button>`:''}<br><b style="color:#1a73e8">Dette État: ${(t.resteEtat||0).toLocaleString()} GNF</b> ${(t.resteEtat||0)>0?`<button class="btn btn-blue" style="padding:8px" onclick="payerDette(${idx},'etat')">💰 PAYER DETTE ÉTAT</button>`:''}</div>`;}).join('');}
-  let payees=CAISSE.filter(c=>c.type.includes('Dette'));
-  document.getElementById('listeDettesPayees').innerHTML=payees.length===0?'<p style="text-align:center;color:#666">Aucune dette payée encore.</p>':payees.slice(0,30).map(c=>`<div class="trait-item"><b>${c.montant.toLocaleString()} GNF</b> - ${c.type}<br><small>${c.date}</small></div>`).join('');
-}
-function afficherCaisse(){
-  let d=document.getElementById('dateCaisse');if(!d.value)d.value=new Date().toISOString().slice(0,10);
-  document.getElementById('dateJour').innerText=d.value;
-  let jour=CAISSE.filter(c=>c.dateISO===d.value);
-  let pj=jour.filter(c=>c.caisse==='personnel').reduce((a,c)=>a+c.montant,0);let ej=jour.filter(c=>c.caisse==='etat').reduce((a,c)=>a+c.montant,0);
-  document.getElementById('caissePersoJour').innerText=pj.toLocaleString();document.getElementById('caisseEtatJour').innerText=ej.toLocaleString();document.getElementById('caisseTotalJour').innerText=(pj+ej).toLocaleString()+' GNF';
-  document.getElementById('caissePerso').innerText=CAISSE.filter(c=>c.caisse==='personnel').reduce((a,c)=>a+c.montant,0).toLocaleString()+' GNF';
-  document.getElementById('caisseEtat').innerText=CAISSE.filter(c=>c.caisse==='etat').reduce((a,c)=>a+c.montant,0).toLocaleString()+' GNF';
-  document.getElementById('listeCaisse').innerHTML=CAISSE.length===0?'<p style="text-align:center;color:#666">Aucun encaissement.</p>':CAISSE.slice(0,50).map(c=>`<div class="trait-item"><b>${c.montant.toLocaleString()} GNF</b> - ${c.type}<br><small>${c.date}</small></div>`).join('');
-}
-function afficherRapport(){
-  let mois=document.getElementById('moisRapport').value||'2026-12';
-  let tr=TRAITEMENTS.filter(t=>(t.dateISO||'').startsWith(mois));
-  let cs=CAISSE.filter(c=>(c.dateISO||'').startsWith(mois));
-  let cp=cs.filter(c=>c.caisse==='personnel').reduce((a,c)=>a+c.montant,0);let ce=cs.filter(c=>c.caisse==='etat').reduce((a,c)=>a+c.montant,0);
-  let dp=TRAITEMENTS.reduce((a,t)=>a+(t.restePerso||0),0);let de=TRAITEMENTS.reduce((a,t)=>a+(t.resteEtat||0),0);
-  let meds={};tr.forEach(t=>t.lignes.forEach(l=>{meds[l.nom]=(meds[l.nom]||0)+l.qte;}));
-  let medsHtml=Object.keys(meds).length===0?'<p>Aucun médicament ce mois.</p>':Object.keys(meds).map(k=>`<div>• ${k} : <b>${meds[k]}</b></div>`).join('');
-  document.getElementById('rapportContenu').innerHTML=`<p><b>Mois : ${mois}</b></p><p>👥 Patients traités : <b>${tr.length}</b></p><p>💰 Caisse Personnel : <b>${cp.toLocaleString()} GNF</b></p><p>💰 Caisse État : <b>${ce.toLocaleString()} GNF</b></p><p>💰 Total Caisse : <b>${(cp+ce).toLocaleString()} GNF</b></p><p>⚠️ Dette Perso restante : <b>${dp.toLocaleString()} GNF</b></p><p>⚠️ Dette État restante : <b>${de.toLocaleString()} GNF</b></p><hr><p><b>💊 Médicaments utilisés ce mois :</b></p>${medsHtml}`;
-}
-function activerGPS(){
-  if(!navigator.geolocation){alert('GPS non supporté sur ce téléphone');return;}
-  document.getElementById('gpsInfo').innerHTML='⏳ Recherche GPS...';
-  navigator.geolocation.getCurrentPosition(pos=>{
-    let lat=pos.coords.latitude.toFixed(6),lon=pos.coords.longitude.toFixed(6);let date=new Date().toLocaleString('fr-FR');
-    GPSHIST.unshift({lat,lon,date});sauvegarder();afficherGPS();
-    document.getElementById('gpsTop').innerText='📍 GPS : '+lat+', '+lon;
-    document.getElementById('gpsBas').innerText='📍 GPS activé - Position enregistrée : '+lat+', '+lon;
-    showMsg('✅ GPS enregistré !');
-  },err=>{document.getElementById('gpsInfo').innerHTML='❌ GPS refusé. Active la localisation du téléphone.';});
-}
-function afficherGPS(){
-  if(GPSHIST.length===0){document.getElementById('gpsInfo').innerHTML='<p style="text-align:center;color:#666">Aucune position encore. Clique sur ACTIVER GPS.</p>';document.getElementById('gpsHistorique').innerHTML='';return;}
-  let g=GPSHIST[0];document.getElementById('gpsInfo').innerHTML=`<div class="gps-ok">📍 Dernière position : ${g.lat}, ${g.lon}<br><small>${g.date} - Filanidialakoro</small><br><a href="https://maps.google.com/?q=${g.lat},${g.lon}" target="_blank">🗺️ Voir sur Google Maps</a></div>`;
-  document.getElementById('gpsHistorique').innerHTML='<h4>Historique</h4>'+GPSHIST.slice(0,10).map(x=>`<div class="trait-item">${x.lat}, ${x.lon} - <small>${x.date}</small></div>`).join('');
-  document.getElementById('gpsTop').innerText='📍 GPS : '+g.lat+', '+g.lon;document.getElementById('gpsBas').innerText='📍 GPS activé - Position enregistrée : '+g.lat+', '+g.lon;
-}
-function ajouterAchat(){
-  let type=document.getElementById('aType').value;let four=document.getElementById('aFournisseur').value.trim()||'Inconnu';let nom=document.getElementById('aNom').value.trim();let qte=parseInt(document.getElementById('aQte').value)||0;let prix=parseInt(document.getElementById('aPrix').value)||0;
-  if(!nom||qte<=0){alert('Mets nom + quantité');return;}
-  let date=new Date();ACHATS.unshift({four,nom,qte,prix,type,date:date.toLocaleString('fr-FR'),dateISO:date.toISOString().slice(0,10)});
-  let ex=STOCK.find(s=>s.nom.toLowerCase()===nom.toLowerCase()&&s.type===type);
-  if(ex){ex.qte+=qte;ex.physique+=qte;}else{STOCK.push({nom,qte,physique:qte,achat:qte>0?Math.round(prix/qte):0,vente:0,seuil:5,type});}
-  sauvegarder();afficherStock();afficherAchats();document.getElementById('aFournisseur').value='';document.getElementById('aNom').value='';document.getElementById('aQte').value='';document.getElementById('aPrix').value='';showMsg('✅ Achat enregistré + Stock augmenté');
-}
-function afficherAchats(){document.getElementById('listeAchats').innerHTML=ACHATS.length===0?'<p style="text-align:center;color:#666">Aucun achat.</p>':ACHATS.map(a=>`<div class="trait-item">${a.type==='etat'?'🔵 ÉTAT':'🟢 PERSO'} <b>${a.nom} x${a.qte}</b> - ${a.prix.toLocaleString()} GNF<br><small>${a.four} - ${a.date}</small></div>`).join('');}
-function syncMois(){document.getElementById('moisParJour').value=document.getElementById('moisParJour2').value;afficherParJour();}
-function afficherParJour(){
-  let mois=document.getElementById('moisParJour').value||'2026-12';document.getElementById('moisParJour2').value=mois;
-  let [y,m]=mois.split('-').map(Number);let nb=new Date(y,m,0).getDate();
-  document.getElementById('titreMois').innerText='📅 '+mois+' - '+nb+' jours';
-  let html='';for(let d=1;d<=nb;d++){let ds=mois+'-'+String(d).padStart(2,'0');let isToday=ds===new Date().toISOString().slice(0,10);html+=`<button class="${JOUR_SEL===ds?'active':''} ${isToday?'today':''}" onclick="voirJour('${ds}',${d})">${d}</button>`;}
-  document.getElementById('calJours').innerHTML=html;document.getElementById('calJours2').innerHTML=html;
-  if(JOUR_SEL)voirJour(JOUR_SEL,parseInt(JOUR_SEL.slice(-2)));
-}
-function voirJour(ds,d){
-  JOUR_SEL=ds;afficherParJour();
-  let tr=TRAITEMENTS.filter(t=>t.dateISO===ds);
-  let meds={};tr.forEach(t=>t.lignes.forEach(l=>{meds[l.nom+' ['+(l.type==='etat'?'ÉTAT':'PERSO')+']']=(meds[l.nom+' ['+(l.type==='etat'?'ÉTAT':'PERSO')+']']||0)+l.qte;}));
-  let medsHtml=Object.keys(meds).length===0?'<p>Aucun médicament ce jour.</p>':Object.keys(meds).map(k=>`<div>• ${k} : <b>${meds[k]}</b></div>`).join('');
-  let patientsHtml=tr.length===0?'':tr.map(t=>`<div class="trait-item">🧑 ${t.nom} - ${t.lignes.map(l=>l.nom+' x'+l.qte).join(', ')} - Total ${(t.total||0).toLocaleString()} GNF</div>`).join('');
-  let totalC=CAISSE.filter(c=>c.dateISO===ds).reduce((a,c)=>a+c.montant,0);
-  let txt=`<div class="card"><h4>📅 Jour ${ds} - ${tr.length} patient(s) - Caisse ${totalC.toLocaleString()} GNF</h4>${medsHtml}${patientsHtml}</div>`;
-  document.getElementById('detailJour').innerHTML=txt;document.getElementById('detailJour2').innerHTML=txt;
-}
-charger();afficherStock();afficherTrait();afficherDettes();afficherCaisse();afficherRapport();afficherAchats();afficherGPS();afficherParJour();ajouterLigneMed();
+let carnetFiltre='';let carnetPatientChoisi='';
+function loadCarnet(){document.getElementById('content').innerHTML=`<h3>📋 Carnet Patient</h3><button class="btn btn-blue" onclick="startScanCarnet()">📷 SCANNER CARTE PATIENT POUR VOIR SA FICHE</button><div id="qr-reader-carnet" style="display:none;margin-top:8px"></div><button class="btn btn-red" id="btnStopScanCarnet" style="display:none" onclick="stopScanCarnet()">❌ FERMER CAMERA</button><input id="carnetSearch" placeholder="🔍 Tape le nom..." oninput="carnetFiltre=this.value; renderCarnetListe()"><div id="carnetListe"></div><div id="carnetFiche"></div>`;db.ref('consultations').on('value',snap=>{allCons=snap.val()||{};renderCarnetListe();if(carnetPatientChoisi)renderCarnetFiche(carnetPatientChoisi);});}
+function renderCarnetListe(){let noms={};for(let k in allCons){let n=(allCons[k].patient||'').trim();if(!n)continue;if(!noms[n])noms[n]={nb:0,total:0,derniere:''};noms[n].nb++;let s=0;if(allCons[k].meds)allCons[k].meds.forEach(m=>{s+=(m.prix||0)*(m.qte||0);});noms[n].total+=s;noms[n].derniere=allCons[k].date;}let liste=Object.keys(noms).sort();if(carnetFiltre)liste=liste.filter(n=>n.toLowerCase().includes(carnetFiltre.toLowerCase()));let h=`<div class="total-box">👥 ${Object.keys(noms).length} patients</div><table><tr><th>Patient</th><th>Visites</th><th>Total</th><th>Dernière</th><th>Voir</th></tr>`;for(let n of liste){let ns=n.replace(/'/g,"\\'");h+=`<tr><td><b>${n}</b></td><td>${noms[n].nb}</td><td>${noms[n].total.toLocaleString()} GNF</td><td>${noms[n].derniere}</td><td><button class="btn btn-blue" onclick="askScanOrPrint('${ns}')">📋 VOIR FICHE</button></td></tr>`;}h+='</table>';if(document.getElementById('carnetListe'))document.getElementById('carnetListe').innerHTML=h;}
+function askScanOrPrint(nom){carnetPatientChoisi=nom;renderCarnetFiche(nom);setTimeout(()=>{let f=document.getElementById('carnetFiche');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});},300);}
+function renderCarnetFiche(nom){carnetPatientChoisi=nom;let visites=[];for(let k in allCons){if((allCons[k].patient||'').trim()===nom)visites.push({k:k,...allCons[k]});}let total=0;visites.forEach(v=>{if(v.meds)v.meds.forEach(m=>{total+=(m.prix||0)*(m.qte||0);});});let h=`<div class="carnet-fiche"><h3>📋 FICHE - ${nom}</h3><div class="qr-card"><div>🏥 POSTE SANTÉ - FILANIDIALAKORO</div><div><b>${nom}</b></div><div id="qrPatientCode"></div><button class="btn btn-green" onclick="window.print()">🖨️ IMPRIMER</button></div><div>Visites : <b>${visites.length}</b> | Total : <b>${total.toLocaleString()} GNF</b></div>`;for(let v of visites){h+=`<div class="carnet-card"><b>📅 ${v.date}</b><br>📝 Plainte : ${v.plainte||'-'}<br>🩺 Diagnostic : <b>${v.diagnostic||'-'}</b><br><small>${v.causesAuto||''}</small></div>`;}h+='</div>';if(document.getElementById('carnetFiche'))document.getElementById('carnetFiche').innerHTML=h;setTimeout(()=>{let el=document.getElementById('qrPatientCode');if(el&&typeof QRCode!=='undefined'){el.innerHTML='';new QRCode(el,{text:nom,width:160,height:160});}},200);}
+let dettesNonPayeData={};let dettesPayeData={};
+function loadDettes(){document.getElementById('content').innerHTML=`<h3>📒 Dettes</h3><div class="dette-menu"><button class="active" onclick="showDettePage('dette-paye',this)">✅ Payées</button><button onclick="showDettePage('dette-nonpaye',this)">❌ Non Payées</button></div><div id="dette-paye" class="dette-page active"><input id="dNom" placeholder="Nom"><input id="dMont" type="number" placeholder="Montant payé"><button class="btn btn-blue" onclick="saveDette()">Enregistrer</button><div id="dList"></div></div><div id="dette-nonpaye" class="dette-page"><input id="dnNom" placeholder="Nom"><input id="dnTotal" type="number" placeholder="Total" oninput="calcResteDette()"><input id="dnPaye" type="number" placeholder="Déjà payé" oninput="calcResteDette()"><input id="dnReste" type="number" placeholder="Reste" readonly><button class="btn btn-orange" onclick="saveDetteNonPaye()">Enregistrer</button><div id="dnList"></div></div>`;db.ref('dettes_paye').on('value',s=>{dettesPayeData=s.val()||{};renderDettesPaye();});db.ref('dettes_non_paye').on('value',s=>{dettesNonPayeData=s.val()||{};renderDettesNonPaye();});}
+function showDettePage(id,btn){document.querySelectorAll('.dette-page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.dette-menu button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+function calcResteDette(){let t=parseInt(document.getElementById('dnTotal').value)||0;let p=parseInt(document.getElementById('dnPaye').value)||0;document.getElementById('dnReste').value=Math.max(0,t-p);}
+function renderDettesPaye(){let h='<table><tr><th>Nom</th><th>Montant</th><th>Date</th><th>Modifier</th></tr>';for(let k in dettesPayeData){let d=dettesPayeData[k];h+=`<tr><td><b>${d.nom}</b></td><td>${parseInt(d.montant||0).toLocaleString()} GNF</td><td>${d.date}</td><td><button class="btn btn-orange" style="padding:8px" onclick="modifierDettePaye('${k}')">✏️ MODIFIER</button><button class="btn btn-red" style="padding:8px;margin-top:4px" onclick="if(confirm('Supprimer cette dette ?')) deleteDette('${k}')">🗑️ SUPPRIMER</button></td></tr>`;}h+='</table>';if(document.getElementById('dList'))document.getElementById('dList').innerHTML=h;}
+function renderDettesNonPaye(){let h='<table><tr><th>Nom</th><th>Total</th><th>Déjà payé</th><th>Reste</th><th>Date</th><th>Action</th></tr>';for(let k in dettesNonPayeData){let d=dettesNonPayeData[k];let tot=parseInt(d.total)||0;let pay=parseInt(d.paye)||0;let res=parseInt(d.reste);if(isNaN(res))res=tot-pay;h+=`<tr><td><b>${d.nom}</b></td><td>${tot.toLocaleString()}</td><td>${pay.toLocaleString()}</td><td><b style="color:red">${res.toLocaleString()}</b></td><td>${d.date}</td><td><button class="btn btn-green" style="padding:8px" onclick="payerDette('${k}')">💰 PAYER</button><button class="btn btn-blue" style="padding:8px;margin-top:4px" onclick="payerToutDette('${k}')">✅ TOUT PAYER</button><button class="btn btn-orange" style="padding:8px;margin-top:4px" onclick="modifierDetteNonPaye('${k}')">✏️ MODIFIER</button><button class="btn btn-red" style="padding:8px;margin-top:4px" onclick="if(confirm('Supprimer cette dette ?')) deleteDetteNonPaye('${k}')">🗑️ SUPPRIMER</button></td></tr>`;}h+='</table>';if(document.getElementById('dnList'))document.getElementById('dnList').innerHTML=h;}
+function modifierDettePaye(k){let d=dettesPayeData[k];if(!d)return;let nouveauNom=prompt("Corrige le nom :",d.nom);if(nouveauNom===null)return;let nouveauMontant=prompt("Corrige le montant payé :",d.montant);if(nouveauMontant===null)return;nouveauMontant=parseInt(nouveauMontant)||0;db.ref('dettes_paye/'+k).update({nom:nouveauNom.trim()||d.nom,montant:nouveauMontant});alert('✅ Dette Payée corrigée');}
+function modifierDetteNonPaye(k){let d=dettesNonPayeData[k];if(!d)return;let nouveauNom=prompt("Corrige le nom :",d.nom);if(nouveauNom===null)return;let nouveauTotal=prompt("Corrige le TOTAL :",d.total);if(nouveauTotal===null)return;let nouveauPaye=prompt("Corrige le DÉJÀ PAYÉ :",d.paye||0);if(nouveauPaye===null)return;nouveauTotal=parseInt(nouveauTotal)||0;nouveauPaye=parseInt(nouveauPaye)||0;let nouveauReste=Math.max(0,nouveauTotal-nouveauPaye);db.ref('dettes_non_paye/'+k).update({nom:nouveauNom.trim()||d.nom,total:nouveauTotal,paye:nouveauPaye,reste:nouveauReste});alert('✅ Dette corrigée. Nouveau reste : '+nouveauReste.toLocaleString()+' GNF');}
+function saveDette(){let n=document.getElementById('dNom').value,m=document.getElementById('dMont').value;if(!n||!m)return;db.ref('dettes_paye').push({nom:n,montant:m,date:new Date().toLocaleString()});}
+function deleteDette(k){db.ref('dettes_paye/'+k).remove();}
+function saveDetteNonPaye(){let n=document.getElementById('dnNom').value.trim();let tot=parseInt(document.getElementById('dnTotal').value)||0;let pay=parseInt(document.getElementById('dnPaye').value)||0;if(!n||!tot)return alert('Mets Nom + Total');db.ref('dettes_non_paye').push({nom:n,total:tot,paye:pay,reste:tot-pay,date:new Date().toLocaleString()});}
+function deleteDetteNonPaye(k){db.ref('dettes_non_paye/'+k).remove();}
+function payerDette(k){let d=dettesNonPayeData[k];if(!d)return;let reste=parseInt(d.reste);if(isNaN(reste))reste=(parseInt(d.total)||0)-(parseInt(d.paye)||0);let montant=prompt(d.nom+" doit encore "+reste.toLocaleString()+" GNF.\nCombien il paye maintenant ?","");if(!montant)return;montant=parseInt(montant)||0;if(montant<=0)return alert('Mets un montant');if(montant>reste)montant=reste;let nouveauPaye=(parseInt(d.paye)||0)+montant;let nouveauReste=(parseInt(d.total)||0)-nouveauPaye;if(nouveauReste<=0){if(!confirm(d.nom+" a tout payé "+(parseInt(d.total)||0).toLocaleString()+" GNF ?\nOn l'envoie dans Dettes Payées ?"))return;db.ref('dettes_paye').push({nom:d.nom,montant:d.total,date:new Date().toLocaleString()});db.ref('dettes_non_paye/'+k).remove();db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette payée - '+d.nom,montant:d.total,date:new Date().toLocaleString()});alert('✅ '+d.nom+' a tout payé. Parti dans Dettes Payées !');}else{db.ref('dettes_non_paye/'+k).update({paye:nouveauPaye,reste:nouveauReste});db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette partielle - '+d.nom,montant:montant,date:new Date().toLocaleString()});alert('✅ '+montant.toLocaleString()+' GNF reçu.\nIl reste '+nouveauReste.toLocaleString()+' GNF pour '+d.nom);}}
+function payerToutDette(k){let d=dettesNonPayeData[k];if(!d)return;let reste=parseInt(d.reste);if(isNaN(reste))reste=(parseInt(d.total)||0)-(parseInt(d.paye)||0);if(!confirm(d.nom+" paye tout son reste : "+reste.toLocaleString()+" GNF ?\nÇa va partir dans Dettes Payées."))return;db.ref('dettes_paye').push({nom:d.nom,montant:d.total,date:new Date().toLocaleString()});db.ref('dettes_non_paye/'+k).remove();db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette payée - '+d.nom,montant:d.total,date:new Date().toLocaleString()});alert('✅ '+d.nom+' a tout payé. Parti dans Dettes Payées !');}
+let achatsData={};let commandesData={};
+function loadAchats(){document.getElementById('content').innerHTML=`<h3>🛒 Achats / Fournisseur</h3><div class="section" style="background:#fff3cd;border:2px solid #ff9800"><b>⚠️ MÉDICAMENTS QUI MANQUENT - VENU TOUT SEUL DU STOCK</b><p style="font-size:13px">Quand Stock = 🔴 RUPTURE ou 🟠 ALERTE, ça apparaît ici tout seul.</p><div id="commandesAutoList">Chargement...</div><div id="commandesEnAttenteList"></div></div><div class="section"><b>🛒 Nouvel Achat Manuel</b><input id="aFournisseur" placeholder="Fournisseur"><select id="aMed"><option value="">Choisir médicament...</option></select><input id="aQte" type="number" placeholder="Quantité"><input id="aPrixAchat" type="number" placeholder="Prix achat"><input id="aPrixVente" type="number" placeholder="Prix vente"><input id="aDateExpire" type="date"><button class="btn btn-green" onclick="saveAchat()">✅ ENREGISTRER ACHAT</button></div><div id="aList"></div>`;db.ref('postes').on('value',snap=>{postesData=snap.val()||{};let sel=document.getElementById('aMed');if(sel){let h='<option value="">Choisir...</option>';for(let k in postesData)h+=`<option value="${k}">${cleanNomMed(postesData[k].nom)}</option>`;sel.innerHTML=h;}afficherManquantsAuto();});db.ref('achats_fournisseur').on('value',s=>{achatsData=s.val()||{};renderAchats();});db.ref('commandes_auto').on('value',s=>{commandesData=s.val()||{};renderCommandesEnAttente();});}
+function afficherManquantsAuto(){let el=document.getElementById('commandesAutoList');if(!el)return;let html='<table><tr><th>Médicament qui manque</th><th>Il me reste</th><th>À commander</th><th>Prix 1 pièce</th><th></th></tr>';let nb=0;for(let k in postesData){let q=postesData[k].quantite||0;let seuil=postesData[k].seuil;if(seuil===undefined||seuil==='')seuil=5;if(q<=seuil){nb++;let prixActuel=postesData[k].prix||0;html+=`<tr><td><b>${cleanNomMed(postesData[k].nom)}</b><br><small>${q===0?'🔴 RUPTURE':'🟠 ALERTE'}</small></td><td><b>${q}</b></td><td><input id="qte_cmd_${k}" type="number" value="20" style="width:80px;padding:10px;text-align:center;font-weight:bold;border:2px solid #1877f2;border-radius:8px;background:#fff"></td><td><input id="prix_cmd_${k}" type="number" value="${prixActuel}" style="width:100px;padding:10px;text-align:center;font-weight:bold;border:2px solid #1877f2;border-radius:8px;background:#fff"> GNF</td><td><button class="btn btn-green" style="padding:8px" onclick="commanderUnSeul('${k}')">🛒 COMMANDER</button></td></tr>`;}}html+='</table>';if(nb===0)el.innerHTML='<p style="text-align:center;color:#2e7d32;font-weight:bold">✅ Rien ne manque. Tout est OK.</p>';else el.innerHTML=html;}
+function commanderUnSeul(k){let nom=cleanNomMed(postesData[k]?.nom||k);let qteInput=document.getElementById('qte_cmd_'+k);let prixInput=document.getElementById('prix_cmd_'+k);let qte=qteInput?parseInt(qteInput.value)||0:20;let prix=prixInput?parseInt(prixInput.value)||0:0;if(qte<=0){alert('Mets la quantité à commander');return;}if(prix<=0){alert('Mets le prix du jour');return;}if(!confirm('Commander '+nom+' x'+qte+' à '+prix.toLocaleString()+' GNF / pièce ?\nTotal = '+(qte*prix).toLocaleString()+' GNF'))return;db.ref('commandes_auto').push({items:[{key:k,nom:nom,qte:qte,prix:prix}],statut:'En attente',date:new Date().toLocaleString(),fournisseur:'Fournisseur'});alert('🛒 Commande créée : '+nom+' x'+qte+' à '+prix.toLocaleString()+' GNF');}
+function renderCommandesEnAttente(){let el=document.getElementById('commandesEnAttenteList');if(!el)return;let keys=Object.keys(commandesData).reverse().filter(k=>commandesData[k].statut==='En attente');if(keys.length===0){el.innerHTML='';return;}let h='<h4>📦 Commandes en attente</h4>';for(let k of keys){let c=commandesData[k];let lignes=(c.items||[]).map(it=>`• ${it.nom} x${it.qte} à ${(it.prix||0).toLocaleString()} GNF`).join('<br>');h+=`<div class="section" style="background:#e3f2fd"><b>🛒 ${c.date}</b><br>${lignes}<br><button class="btn btn-green" onclick="recevoirCommande('${k}')">✅ FOURNISSEUR ARRIVÉ - CONFIRMER + METTRE DANS STOCK</button></div>`;}el.innerHTML=h;}
+function recevoirCommande(k){let c=commandesData[k];if(!c||c.statut!=='En attente')return;if(!confirm('Le fournisseur est arrivé ? On ajoute tout dans le Stock ?'))return;(c.items||[]).forEach(it=>{let cur=postesData[it.key]?.quantite||0;db.ref('postes/'+it.key+'/quantite').set(cur+it.qte);if(it.prix)db.ref('postes/'+it.key+'/prix').set(it.prix);});db.ref('commandes_auto/'+k+'/statut').set('Reçu');alert('✅ Reçu ! Stock mis à jour tout seul');}
+function saveAchat(){let four=document.getElementById('aFournisseur').value.trim();let medKey=document.getElementById('aMed').value;let qte=parseInt(document.getElementById('aQte').value)||0;let prixAchat=parseInt(document.getElementById('aPrixAchat').value)||0;let prixVente=parseInt(document.getElementById('aPrixVente').value)||0;let dateExp=document.getElementById('aDateExpire').value||'';if(!four||!medKey||!qte)return alert('Remplis tout');let medNom=cleanNomMed(postesData[medKey]?.nom||medKey);db.ref('achats_fournisseur').push({fournisseur:four,medNom:medNom,qte:qte,prixAchat:prixAchat,total:qte*prixAchat,date:new Date().toLocaleString()});let cur=postesData[medKey]?.quantite||0;let upd={quantite:cur+qte};if(prixVente)upd.prix=prixVente;if(dateExp)upd.expiration=dateExp;db.ref('postes/'+medKey).update(upd);alert('✅ Achat enregistré');}
+function renderAchats(){let el=document.getElementById('aList');if(!el)return;let h='<table>';for(let k of Object.keys(achatsData).reverse()){let a=achatsData[k];h+=`<tr><td>${a.date}</td><td>${a.fournisseur}</td><td>${a.medNom}</td><td>${a.qte}</td><td>${a.total}</td></tr>`;}h+='</table>';el.innerHTML=h;}
+let suiviMoisActuel=new Date().toISOString().slice(0,7);let suiviData={};let suiviAuto={};
+function loadSuiviMois(){document.getElementById('content').innerHTML=`<h3>📅 Médicaments par Jour - Mois</h3><input id="suiviMoisInput" type="month" value="${suiviMoisActuel}" onchange="suiviMoisActuel=this.value; renderSuiviMois();"><div id="suiviBox">Chargement...</div>`;db.ref('postes').once('value',snap=>{postesData=snap.val()||{};renderSuiviMois();});db.ref('postes').on('value',snap=>{postesData=snap.val()||{};renderSuiviMois();});db.ref('suivi_mois').on('value',s=>{suiviData=s.val()||{};renderSuiviMois();});db.ref('consultations').on('value',s=>{let cons=s.val()||{};suiviAuto={};for(let k in cons){let c=cons[k];if(!c.date)continue;let parts=c.date.split(' ')[0].split('/');if(parts.length!==3)continue;let jourISO=parts[2]+'-'+parts[1].padStart(2,'0')+'-'+parts[0].padStart(2,'0');if(!jourISO.startsWith(suiviMoisActuel))continue;let listeMeds=c.meds||c.medicaments||c.traitement||null;if(Array.isArray(listeMeds)){listeMeds.forEach(m=>{if(!m)return;let cle=m.key||m.id||null;if(!cle && m.nom){for(let pk in postesData){if((postesData[pk].nom||'').toLowerCase().trim()===(m.nom||'').toLowerCase().trim()){cle=pk;break;}}}if(!cle)return;let keyJour=jourISO+'_'+cle;suiviAuto[keyJour]=(suiviAuto[keyJour]||0)+(parseInt(m.qte)||parseInt(m.quantite)||0);});}else if(listeMeds && typeof listeMeds==='object'){for(let cle in listeMeds){let m=listeMeds[cle];let q=(typeof m==='number')?m:(parseInt(m.qte)||parseInt(m.quantite)||0);let keyJour=jourISO+'_'+cle;suiviAuto[keyJour]=(suiviAuto[keyJour]||0)+q;}}}renderSuiviMois();});}
+function renderSuiviMois(){let mois=suiviMoisActuel;let parts=mois.split('-');let annee=parseInt(parts[0]);let m=parseInt(parts[1]);let nbJours=new Date(annee,m,0).getDate();if(!postesData||Object.keys(postesData).length===0){if(document.getElementById('suiviBox'))document.getElementById('suiviBox').innerHTML='<p style="text-align:center">Chargement...</p>';return;}let h=`<div class="total-box">📅 ${mois} - ${nbJours} jours</div><div class="suivi-wrap"><table class="suivi-table"><tr><th style="position:sticky;left:0;z-index:2;background:#006644;min-width:140px">Médicament</th>`;for(let j=1;j<=nbJours;j++)h+=`<th>${j}</th>`;h+=`<th>TOTAL</th></tr>`;for(let k in postesData){let totalMed=0;h+=`<tr><td class="nom-med" style="position:sticky;left:0;z-index:1">${cleanNomMed(postesData[k].nom||k)}</td>`;for(let j=1;j<=nbJours;j++){let keyJour=mois+'-'+String(j).padStart(2,'0')+'_'+k;let val=0;if(suiviData[keyJour] && suiviData[keyJour].qte) val=suiviData[keyJour].qte;else val=suiviAuto[keyJour]||0;totalMed+=val;h+=`<td><input class="jour-input" value="${val||''}" onchange="saveSuiviJour('${mois}-${String(j).padStart(2,'0')}_${k}', this.value, 0)"></td>`;}h+=`<td class="total-cell">${totalMed}</td></tr>`;}h+='</table></div><p style="font-size:13px;text-align:center">👈 Glisse avec ton doigt pour voir tous les jours</p>';if(document.getElementById('suiviBox'))document.getElementById('suiviBox').innerHTML=h;}
+function saveSuiviJour(key,val,valAuto){let qTotal=parseInt(val)||0;if(qTotal===0)db.ref('suivi_mois/'+key).remove();else db.ref('suivi_mois/'+key).set({qte:qTotal});}
+let qrScanner=null;let qrScannerCarnet=null;
+function startScanPatient(){let el=document.getElementById('qr-reader');if(!el)return;el.style.display='block';document.getElementById('btnStopScan').style.display='block';qrScanner=new Html5Qrcode("qr-reader");qrScanner.start({facingMode:"environment"},{fps:10,qrbox:250},(texte)=>{let parts=texte.split('|');if(document.getElementById('patientName'))document.getElementById('patientName').value=parts[0]||texte;alert('✅ Patient scanné');stopScanPatient();},()=>{});}
+function stopScanPatient(){if(qrScanner){qrScanner.stop().then(()=>{qrScanner.clear();qrScanner=null;});}let el=document.getElementById('qr-reader');if(el)el.style.display='none';let b=document.getElementById('btnStopScan');if(b)b.style.display='none';}
+function startScanCarnet(){let el=document.getElementById('qr-reader-carnet');if(!el)return;el.style.display='block';let btn=document.getElementById('btnStopScanCarnet');if(btn)btn.style.display='block';qrScannerCarnet=new Html5Qrcode("qr-reader-carnet");qrScannerCarnet.start({facingMode:"environment"},{fps:10,qrbox:250},(texte)=>{let nom=texte.split('|')[0]||texte;alert('✅ Patient trouvé : '+nom);stopScanCarnet();carnetPatientChoisi=nom;renderCarnetFiche(nom);setTimeout(()=>{let f=document.getElementById('carnetFiche');if(f)f.scrollIntoView({behavior:'smooth'});},300);},()=>{});}
+function stopScanCarnet(){if(qrScannerCarnet){qrScannerCarnet.stop().then(()=>{qrScannerCarnet.clear();qrScannerCarnet=null;});}let el=document.getElementById('qr-reader-carnet');if(el)el.style.display='none';let btn=document.getElementById('btnStopScanCarnet');if(btn)btn.style.display='none';}
 </script>
 </body>
 </html>
