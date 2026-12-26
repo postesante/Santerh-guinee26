@@ -3,209 +3,310 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Poste Santé Bakary - Personnel + Etat</title>
+<title>PATRON - Filanidialakoro Poste Santé</title>
 <style>
-*{box-sizing:border-box} body{font-family:Arial,sans-serif;background:#f0f2f5;margin:0;padding:10px}
-.header{background:#0b6e4f;color:#fff;padding:15px;border-radius:12px;text-align:center}
-.header h1{margin:0;font-size:20px}
-.card{background:#fff;padding:12px;border-radius:12px;margin-bottom:10px;overflow-x:auto}
-input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:8px;font-size:14px}
-.btn{width:100%;padding:13px;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer}
-.btn-green{background:#0b6e4f;color:#fff}.btn-orange{background:#f39c12;color:#fff;margin-top:8px}.btn-blue{background:#1a73e8;color:#fff}.btn-red{background:#c0392b;color:#fff}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:750px}
-th{background:#0b6e4f;color:#fff;padding:9px;text-align:left;white-space:nowrap} td{padding:9px;border-bottom:1px solid #eee;white-space:nowrap}
-tfoot td{background:#eafaf1;font-weight:bold;font-size:14px}
+*{box-sizing:border-box} body{font-family:Arial,sans-serif;background:#eef2f7;margin:0;padding:0;padding-bottom:20px}
+.header{background:#1a73e8;color:#fff;padding:16px 12px;text-align:center;border-radius:0 0 16px 16px;position:sticky;top:0;z-index:10}
+.header h1{margin:0;font-size:20px} .header p{margin:2px 0 0;font-size:14px;opacity:.9}
+.wrap{padding:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-menu{background:#fff;border:none;border-radius:14px;padding:16px 8px;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);text-align:center;line-height:1.3}
+.btn-menu.active{background:#0b6e4f;color:#fff}
+.btn-menu small{display:block;font-size:11px;font-weight:normal;opacity:.8}
+.card{background:#fff;padding:12px;border-radius:14px;margin:10px 0;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:10px;font-size:14px}
+.btn{width:100%;padding:13px;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;margin-top:6px}
+.btn-green{background:#0b6e4f;color:#fff}.btn-blue{background:#1a73e8;color:#fff}.btn-orange{background:#f39c12;color:#fff}.btn-red{background:#c0392b;color:#fff}.btn-grey{background:#ddd}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:700px}
+th{background:#0b6e4f;color:#fff;padding:8px;text-align:left;white-space:nowrap} td{padding:8px;border-bottom:1px solid #eee;white-space:nowrap}
 .badge-perso{background:#0b6e4f;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
 .badge-etat{background:#1a73e8;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
-.alert{color:#fff;background:#c0392b;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
-.ok-stock{color:#fff;background:#0b6e4f;padding:3px 8px;border-radius:20px;font-size:11px}
-.warn{color:#fff;background:#f39c12;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
+.alert{background:#c0392b;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
+.ok-stock{background:#0b6e4f;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px}
+.warn{background:#f39c12;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
 .xbtn{background:#c0392b;color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-weight:bold;cursor:pointer}
 .editbtn{background:#1a73e8;color:#fff;border:none;border-radius:8px;padding:5px 8px;font-weight:bold;cursor:pointer;font-size:12px}
 #msgBox{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#0b6e4f;color:#fff;padding:12px 20px;border-radius:10px;font-weight:bold;z-index:9999;display:none}
-.kpi{display:flex;gap:8px}.kpi div{flex:1;background:#fff;padding:10px;border-radius:10px;text-align:center}
-.kpi b{font-size:18px;display:block}.kpi span{font-size:11px;color:#666}
-.ligne-med{display:flex;gap:6px;align-items:center} .ligne-med select{flex:2} .ligne-med input{flex:1}
+.kpi{display:flex;gap:8px;flex-wrap:wrap}.kpi div{flex:1;background:#fff;padding:10px;border-radius:12px;text-align:center;min-width:100px}.kpi b{font-size:18px;display:block}.kpi span{font-size:11px;color:#666}
+.ligne-med{display:flex;gap:6px;align-items:center}.ligne-med select{flex:2}.ligne-med input{flex:1}
 .trait-item{background:#f8f9fa;border:1px solid #eee;border-radius:12px;padding:10px;margin:6px 0}
-.tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap} .tabs button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:13px;cursor:pointer;background:#ddd;min-width:110px} .tabs button.active{background:#0b6e4f;color:#fff}
-.dette-item{background:#fff3cd;border:1px solid #f39c12;border-radius:12px;padding:10px;margin:6px 0}
-.caisse-box{background:#eafaf1;border:2px solid #0b6e4f;border-radius:12px;padding:12px;text-align:center}
-.filtre{display:flex;gap:6px;margin:8px 0} .filtre button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;background:#eee} .filtre button.active{background:#0b6e4f;color:#fff}
+.filtre{display:flex;gap:6px;margin:8px 0}.filtre button{flex:1;padding:10px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;background:#eee}.filtre button.active{background:#0b6e4f;color:#fff}
+.cal{display:flex;gap:4px;overflow-x:auto;padding:6px 0}.cal button{min-width:38px;padding:10px 6px;border:none;border-radius:8px;background:#0b6e4f;color:#fff;font-weight:bold;cursor:pointer}.cal button.active{background:#f39c12;color:#fff}.cal button.today{outline:3px solid #1a73e8}
+.back{background:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:bold;cursor:pointer;margin-bottom:8px}
+.gps-ok{background:#eafaf1;border:1px solid #0b6e4f;padding:10px;border-radius:10px;text-align:center;font-weight:bold;color:#0b6e4f}
 </style>
 </head>
 <body>
-<div id="msgBox"></div>
-<div class="header"><h1>💊 POSTE SANTÉ BAKARY</h1><p>Chef : Bakary Sidibe | STOCK PERSONNEL + ÉTAT - MIXÉ</p></div>
-<div class="tabs">
-<button id="tabStockBtn" class="active" onclick="showTab('stock')">💊 STOCK</button>
-<button id="tabTraitBtn" onclick="showTab('trait')">🧑‍⚕️ TRAITEMENT</button>
-<button id="tabCaisseBtn" onclick="showTab('caisse')">💰 CAISSE + DETTE</button>
+<div class="header"><h1>👑 PATRON - Accès complet</h1><p>Filanidialakoro - Poste Santé</p><p id="gpsTop" style="font-size:12px">📍 GPS : non activé</p></div>
+<div class="wrap">
+
+<!-- ACCUEIL -->
+<div id="page-accueil">
+<div class="grid">
+<button class="btn-menu" onclick="showPage('medicaments')">💊<br>Médicaments<small>Personnel + État</small></button>
+<button class="btn-menu" onclick="showPage('dettes')">📒<br>Dettes Payé<small>Ceux qui doivent</small></button>
+<button class="btn-menu" onclick="showPage('caisse')">💰<br>Caisse Journalière<small>Aujourd'hui</small></button>
+<button class="btn-menu" onclick="showPage('rapport')">📊<br>Rapport du Mois<small>Bilan mensuel</small></button>
+<button class="btn-menu" onclick="showPage('carnet')">📋<br>Carnet Patient<small>Tous les patients</small></button>
+<button class="btn-menu" onclick="showPage('gps')">📍<br>Localisation GPS<small>Position</small></button>
+<button class="btn-menu" onclick="showPage('achats')">🛒<br>Achats / Fournisseur<small>Entrées stock</small></button>
+<button class="btn-menu" style="background:#0b6e4f;color:#fff" onclick="showPage('parjour')">📅<br>Médicaments par Jour - Mois<small>Voir par jour</small></button>
 </div>
 
-<div id="pageStock">
-<div class="kpi"><div><b id="nbTotal">0</b><span>Médicaments</span></div><div><b id="nbPerso">0</b><span>Personnel</span></div><div><b id="nbEtat">0</b><span>État</span></div><div><b id="nbRupture">0</b><span>En Rupture</span></div></div>
+<div class="card"><h3>📅 Médicaments par Jour - Mois</h3>
+<input type="month" id="moisParJour" value="2026-12" onchange="afficherParJour()">
+<div style="background:#dbeafe;padding:10px;border-radius:10px;text-align:center;font-weight:bold" id="titreMois">📅 2026-12 - 31 jours</div>
+<div class="cal" id="calJours"></div>
+<div id="detailJour"><p style="text-align:center;color:#666">Clique sur un jour pour voir les médicaments utilisés ce jour-là.</p></div>
+</div>
+
+<div class="card"><div class="gps-ok" id="gpsBas">📍 GPS activé - Position enregistrée</div></div>
+</div>
+
+<!-- MEDICAMENTS -->
+<div id="page-medicaments" style="display:none">
+<button class="back" onclick="showPage('accueil')">⬅ Retour Accueil</button>
+<div class="kpi"><div><b id="nbTotal">0</b><span>Médicaments</span></div><div><b id="nbPerso">0</b><span>Personnel</span></div><div><b id="nbEtat">0</b><span>État</span></div><div><b id="nbRupture">0</b><span>Rupture</span></div></div>
 <div class="card"><h3>➕ Ajouter un médicament</h3>
 <select id="sType"><option value="personnel">🟢 PERSONNEL - C'est à moi</option><option value="etat">🔵 ÉTAT - L'État a amené</option></select>
 <input id="sNom" placeholder="Nom ex: Ceftriaxone 1g">
 <input id="sQte" type="number" placeholder="Stock Disponible ex: 20">
 <input id="sPhysique" type="number" placeholder="Stock Physique (armoire) ex: 20">
-<input id="sAchat" type="number" placeholder="Prix d'achat 1 pièce GNF - Mets 0 si État gratuit">
-<input id="sVente" type="number" placeholder="Prix de vente 1 pièce GNF - Mets 0 si État gratuit">
+<input id="sAchat" type="number" placeholder="Prix achat 1 pièce - 0 si État gratuit">
+<input id="sVente" type="number" placeholder="Prix vente 1 pièce - 0 si État gratuit">
 <input id="sSeuil" type="number" value="5">
-<button class="btn btn-green" onclick="ajouterStock()">✅ ENREGISTRER DANS LE STOCK</button>
-<p id="msgAchat" style="text-align:center;font-weight:bold;color:#0b6e4f"></p></div>
-<div class="card"><h3>💊 Tableau Stock</h3>
+<button class="btn btn-green" onclick="ajouterStock()">✅ ENREGISTRER</button><p id="msgAchat" style="text-align:center;font-weight:bold;color:#0b6e4f"></p></div>
+<div class="card"><h3>💊 Stock</h3>
 <div class="filtre"><button id="fTous" class="active" onclick="setFiltre('tous')">TOUS</button><button id="fPerso" onclick="setFiltre('personnel')">🟢 PERSONNEL</button><button id="fEtat" onclick="setFiltre('etat')">🔵 ÉTAT</button></div>
 <input id="searchStock" placeholder="🔍 Chercher..." oninput="afficherStock()">
-<div style="overflow-x:auto"><table><thead><tr><th>N°</th><th>Type</th><th>Nom</th><th>Stock Dispo.</th><th>Stock Phys.</th><th>Prix Achat</th><th>Prix Vente</th><th>État</th><th></th></tr></thead><tbody id="tbodyStock"></tbody></table></div>
-<button class="btn btn-orange" onclick="reparerStock()">🔄 Si tu ne vois rien, appuie ici</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>N°</th><th>Type</th><th>Nom</th><th>Dispo.</th><th>Phys.</th><th>Achat</th><th>Vente</th><th>État</th><th></th></tr></thead><tbody id="tbodyStock"></tbody></table></div></div>
+<div class="card"><h3>🧑‍⚕️ Nouveau Traitement - Mixé Personnel + État</h3>
+<input id="pNom" placeholder="Nom patient ex: Mamadou Diallo">
+<input id="pAge" type="number" placeholder="Âge">
+<input id="pSympt" placeholder="Signes / Maladie">
+<p style="font-weight:bold">💊 Médicaments (mélange autorisé) :</p><div id="lignesMeds"></div>
+<button class="btn btn-blue" onclick="ajouterLigneMed()">➕ + Ajouter un médicament</button>
+<p><b>Total PERSONNEL : <span id="totalPerso">0 GNF</span><br>Total ÉTAT : <span id="totalEtat">0 GNF</span><br>Total : <span id="totalTrait">0 GNF</span></b></p>
+<p><b>Payé Personnel</b></p><input id="pPayePerso" type="number" placeholder="Payé Personnel - 0 si rien" oninput="calculReste()">
+<p><b>Payé État</b></p><input id="pPayeEtat" type="number" placeholder="Payé État - 0 si gratuit" oninput="calculReste()">
+<p><b>Dette Perso : <span id="restePerso">0 GNF</span> | Dette État : <span id="resteEtat">0 GNF</span></b></p>
+<button class="btn btn-green" onclick="validerTraitement()">✅ VALIDER - Retirer des 2 stocks + Séparer l'argent</button><p id="msgTrait" style="text-align:center;font-weight:bold;color:#0b6e4f"></p></div>
 </div>
 
-<div id="pageTrait" style="display:none">
-<div class="kpi"><div><b id="nbPatients">0</b><span>Patients</span></div><div><b id="totalPersoTrait">0</b><span>GNF Personnel</span></div><div><b id="totalEtatTrait">0</b><span>GNF État</span></div></div>
-<div class="card"><h3>🧑‍⚕️ Nouveau Patient + Traitement Mixé</h3>
-<input id="pNom" placeholder="Nom du patient ex: Mamadou Diallo">
-<input id="pAge" type="number" placeholder="Âge ex: 25">
-<input id="pSympt" placeholder="Signes / Maladie ex: Fièvre, Palu">
-<p style="font-weight:bold">💊 Médicaments prescrits (tu peux mélanger Personnel + État) :</p>
-<div id="lignesMeds"></div>
-<button class="btn btn-blue" onclick="ajouterLigneMed()">➕ + Ajouter un autre médicament</button>
-<p style="font-weight:bold">Total PERSONNEL : <span id="totalPerso" style="color:#0b6e4f">0 GNF</span><br>Total ÉTAT : <span id="totalEtat" style="color:#1a73e8">0 GNF</span><br>Total GÉNÉRAL : <span id="totalTrait">0 GNF</span></p>
-<hr>
-<p style="font-weight:bold">💰 Combien le patient paie pour PERSONNEL ?</p>
-<input id="pPayePerso" type="number" placeholder="Payé Personnel ex: 10000 - Mets 0 si rien" oninput="calculReste()">
-<p style="font-weight:bold">💰 Combien le patient paie pour ÉTAT ?</p>
-<input id="pPayeEtat" type="number" placeholder="Payé État ex: 0 si gratuit" oninput="calculReste()">
-<p style="font-weight:bold">Reste / Dette Personnel : <span id="restePerso" style="color:#c0392b">0 GNF</span><br>Reste / Dette État : <span id="resteEtat" style="color:#c0392b">0 GNF</span></p>
-<button class="btn btn-green" onclick="validerTraitement()">✅ VALIDER TRAITEMENT - Retirer des 2 Stocks + Séparer l'argent</button>
-<p id="msgTrait" style="text-align:center;font-weight:bold;color:#0b6e4f"></p>
-<p style="font-size:12px;color:#666">⚠️ Ça retire dans le bon stock pour chaque médicament. L'argent Personnel et l'argent État ne se mélangent jamais.</p></div>
-<div class="card"><h3>📋 Liste des Traitements</h3>
-<input id="searchTrait" placeholder="🔍 Chercher un patient..." oninput="afficherTrait()">
-<div id="listeTrait"></div></div>
+<!-- DETTES -->
+<div id="page-dettes" style="display:none">
+<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
+<div class="card"><h3>📒 Dettes - Ceux qui doivent encore</h3><input id="searchDette" placeholder="🔍 Chercher..." oninput="afficherDettes()"><div id="listeDettes"></div></div>
+<div class="card"><h3>✅ Dettes Payées - Historique</h3><div id="listeDettesPayees"></div></div>
 </div>
 
-<div id="pageCaisse" style="display:none">
-<div class="card"><div class="caisse-box"><h3 style="margin:0">💰 CAISSE PERSONNEL</h3><h1 id="caissePerso" style="margin:5px 0;color:#0b6e4f">0 GNF</h1><p style="margin:0">Argent de tes médicaments à toi</p></div></div>
-<div class="card"><div class="caisse-box" style="border-color:#1a73e8;background:#eaf1ff"><h3 style="margin:0">💰 CAISSE ÉTAT</h3><h1 id="caisseEtat" style="margin:5px 0;color:#1a73e8">0 GNF</h1><p style="margin:0">Argent des médicaments de l'État</p></div></div>
-<div class="kpi"><div><b id="totalDettePerso">0</b><span>Dette Perso</span></div><div><b id="totalDetteEtat">0</b><span>Dette État</span></div><div><b id="nbDetteKpi">0</b><span>Personnes qui doivent</span></div></div>
-<div class="card"><h3>⚠️ Dettes</h3><input id="searchDette" placeholder="🔍 Chercher..." oninput="afficherDettes()"><div id="listeDettes"></div></div>
-<div class="card"><h3>📋 Historique Caisse</h3><div id="listeCaisse"></div></div>
+<!-- CAISSE -->
+<div id="page-caisse" style="display:none">
+<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
+<div class="card"><h3>💰 Caisse Journalière - <span id="dateJour"></span></h3>
+<input type="date" id="dateCaisse" onchange="afficherCaisse()">
+<div class="kpi"><div><b id="caissePersoJour">0</b><span>GNF Perso Jour</span></div><div><b id="caisseEtatJour">0</b><span>GNF État Jour</span></div></div>
+<p style="text-align:center;font-weight:bold">Total Jour : <span id="caisseTotalJour">0 GNF</span></p></div>
+<div class="card"><h3>💰 Caisse Totale</h3><p>Personnel : <b id="caissePerso">0 GNF</b><br>État : <b id="caisseEtat">0 GNF</b></p><div id="listeCaisse"></div></div>
 </div>
 
+<!-- RAPPORT -->
+<div id="page-rapport" style="display:none">
+<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
+<div class="card"><h3>📊 Rapport du Mois</h3><input type="month" id="moisRapport" value="2026-12" onchange="afficherRapport()"><div id="rapportContenu"></div><button class="btn btn-blue" onclick="window.print()">🖨️ Imprimer Rapport</button></div>
+</div>
+
+<!-- CARNET -->
+<div id="page-carnet" style="display:none">
+<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
+<div class="card"><h3>📋 Carnet Patient - Tous les patients traités</h3><input id="searchTrait" placeholder="🔍 Chercher un patient..." oninput="afficherTrait()"><div id="listeTrait"></div></div>
+</div>
+
+<!-- GPS -->
+<div id="page-gps" style="display:none">
+<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
+<div class="card"><h3>📍 Localisation GPS</h3><p>Poste Santé Filanidialakoro</p><button class="btn btn-blue" onclick="activerGPS()">📍 ACTIVER GPS - Enregistrer ma position</button><div id="gpsInfo" style="margin-top:10px"></div><div id="gpsHistorique"></div></div>
+</div>
+
+<!-- ACHATS -->
+<div id="page-achats" style="display:none">
+<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
+<div class="card"><h3>🛒 Achats / Fournisseur</h3>
+<select id="aType"><option value="personnel">🟢 Achat Personnel</option><option value="etat">🔵 Dotation État</option></select>
+<input id="aFournisseur" placeholder="Fournisseur / Source ex: Pharmacie Kankan ou État">
+<input id="aNom" placeholder="Médicament ex: Paracétamol">
+<input id="aQte" type="number" placeholder="Quantité ex: 50">
+<input id="aPrix" type="number" placeholder="Prix total achat GNF - 0 si État">
+<button class="btn btn-green" onclick="ajouterAchat()">✅ ENREGISTRER ACHAT + Ajouter au Stock</button></div>
+<div class="card"><h3>📋 Historique Achats</h3><div id="listeAchats"></div></div>
+</div>
+
+<!-- PAR JOUR -->
+<div id="page-parjour" style="display:none">
+<button class="back" onclick="showPage('accueil')">⬅ Retour</button>
+<div class="card"><h3>📅 Médicaments par Jour - Mois</h3><input type="month" id="moisParJour2" value="2026-12" onchange="syncMois()"><div class="cal" id="calJours2"></div><div id="detailJour2"></div></div>
+</div>
+
+</div>
+<div id="msgBox"></div>
 <script>
 let DEFAULT_STOCK=[
 {nom:'Paracétamol',qte:20,physique:20,achat:3000,vente:5000,seuil:5,type:'personnel'},
 {nom:'Amoxicilline',qte:15,physique:15,achat:7000,vente:10000,seuil:5,type:'personnel'},
-{nom:'Artemether',qte:10,physique:10,achat:10000,vente:15000,seuil:3,type:'personnel'},
 {nom:'Ceftriaxone 1g (État)',qte:10,physique:10,achat:0,vente:0,seuil:3,type:'etat'},
 {nom:'Fer + Acide Folique (État)',qte:30,physique:30,achat:0,vente:0,seuil:5,type:'etat'}
 ];
-let STOCK=JSON.parse(JSON.stringify(DEFAULT_STOCK));
-let TRAITEMENTS=[]; let CAISSE=[];
-let FILTRE='tous';
+let STOCK=[],TRAITEMENTS=[],CAISSE=[],ACHATS=[],GPSHIST=[];
+let FILTRE='tous', JOUR_SEL=null;
 function showMsg(t){let b=document.getElementById('msgBox');b.innerText=t;b.style.display='block';setTimeout(()=>{b.style.display='none';},3500);}
-function showTab(t){['stock','trait','caisse'].forEach(x=>{document.getElementById('page'+x.charAt(0).toUpperCase()+x.slice(1)).style.display=t===x?'block':'none';});document.getElementById('tabStockBtn').className=t==='stock'?'active':'';document.getElementById('tabTraitBtn').className=t==='trait'?'active':'';document.getElementById('tabCaisseBtn').className=t==='caisse'?'active':'';}
+function showPage(p){['accueil','medicaments','dettes','caisse','rapport','carnet','gps','achats','parjour'].forEach(x=>{let el=document.getElementById('page-'+x);if(el)el.style.display=x===p?'block':'none';});window.scrollTo(0,0);if(p==='accueil')afficherParJour();if(p==='caisse')afficherCaisse();if(p==='rapport')afficherRapport();}
 function setFiltre(f){FILTRE=f;document.getElementById('fTous').className=f==='tous'?'active':'';document.getElementById('fPerso').className=f==='personnel'?'active':'';document.getElementById('fEtat').className=f==='etat'?'active':'';afficherStock();}
-function sauvegarder(){try{localStorage.setItem('bakary_stock_v2',JSON.stringify(STOCK));localStorage.setItem('bakary_trait_v2',JSON.stringify(TRAITEMENTS));localStorage.setItem('bakary_caisse_v2',JSON.stringify(CAISSE));}catch(e){}}
-function charger(){try{let l=localStorage.getItem('bakary_stock_v2');if(l){let d=JSON.parse(l);if(d&&d.length>0)STOCK=d;}let t=localStorage.getItem('bakary_trait_v2');if(t)TRAITEMENTS=JSON.parse(t)||[];let c=localStorage.getItem('bakary_caisse_v2');if(c)CAISSE=JSON.parse(c)||[];}catch(e){}}
+function sauvegarder(){try{localStorage.setItem('patron_final_stock',JSON.stringify(STOCK));localStorage.setItem('patron_final_trait',JSON.stringify(TRAITEMENTS));localStorage.setItem('patron_final_caisse',JSON.stringify(CAISSE));localStorage.setItem('patron_final_achats',JSON.stringify(ACHATS));localStorage.setItem('patron_final_gps',JSON.stringify(GPSHIST));}catch(e){}}
+function charger(){
+  // Migration v1 et v2 -> finale, pour ne rien perdre
+  try{
+    let oldStock=localStorage.getItem('bakary_stock_v1');let oldTrait=localStorage.getItem('bakary_trait_v1');let oldCaisse=localStorage.getItem('bakary_caisse_v1');
+    let s2=localStorage.getItem('bakary_stock_v2');let t2=localStorage.getItem('bakary_trait_v2');let c2=localStorage.getItem('bakary_caisse_v2');
+    let sf=localStorage.getItem('patron_final_stock');
+    if(sf){STOCK=JSON.parse(sf)||[];} else if(s2){STOCK=JSON.parse(s2)||[];} else if(oldStock){let o=JSON.parse(oldStock)||[];STOCK=o.map(x=>({...x,type:x.type||'personnel'}));}
+    if(!STOCK||STOCK.length===0)STOCK=JSON.parse(JSON.stringify(DEFAULT_STOCK));
+    let tf=localStorage.getItem('patron_final_trait');
+    if(tf){TRAITEMENTS=JSON.parse(tf)||[];} else if(t2){TRAITEMENTS=JSON.parse(t2)||[];} else if(oldTrait){let o=JSON.parse(oldTrait)||[];TRAITEMENTS=o.map(t=>({...t,totalPerso:t.totalPerso??t.total,totalEtat:t.totalEtat??0,payePerso:t.payePerso??t.paye,restePerso:t.restePerso??t.reste,payeEtat:t.payeEtat??0,resteEtat:t.resteEtat??0,lignes:(t.lignes||[]).map(l=>({...l,type:l.type||'personnel'}))}));}
+    let cf=localStorage.getItem('patron_final_caisse');
+    if(cf){CAISSE=JSON.parse(cf)||[];} else if(c2){CAISSE=JSON.parse(c2)||[];} else if(oldCaisse){CAISSE=(JSON.parse(oldCaisse)||[]).map(c=>({...c,caisse:c.caisse||'personnel'}));}
+    let af=localStorage.getItem('patron_final_achats');if(af)ACHATS=JSON.parse(af)||[];
+    let gf=localStorage.getItem('patron_final_gps');if(gf)GPSHIST=JSON.parse(gf)||[];
+    // Donner une date ISO aux anciens traitements qui n'en ont pas
+    TRAITEMENTS.forEach(t=>{if(!t.dateISO){let d=new Date();if(t.date){let p=t.date.split(',')[0];} t.dateISO=new Date().toISOString().slice(0,10); t.heure=t.date||'';}});
+    CAISSE.forEach(c=>{if(!c.dateISO)c.dateISO=new Date().toISOString().slice(0,10);});
+    sauvegarder();
+  }catch(e){STOCK=JSON.parse(JSON.stringify(DEFAULT_STOCK));}
+}
 function ajouterStock(){
-  let type=document.getElementById('sType').value;
-  let nom=document.getElementById('sNom').value.trim();let qte=parseInt(document.getElementById('sQte').value)||0;let physique=parseInt(document.getElementById('sPhysique').value)||0;let achat=parseInt(document.getElementById('sAchat').value)||0;let vente=parseInt(document.getElementById('sVente').value)||0;let seuil=parseInt(document.getElementById('sSeuil').value)||5;
+  let type=document.getElementById('sType').value;let nom=document.getElementById('sNom').value.trim();let qte=parseInt(document.getElementById('sQte').value)||0;let physique=parseInt(document.getElementById('sPhysique').value)||0;let achat=parseInt(document.getElementById('sAchat').value)||0;let vente=parseInt(document.getElementById('sVente').value)||0;let seuil=parseInt(document.getElementById('sSeuil').value)||5;
   if(!nom){alert('Mets le nom');return;} if(qte<=0){alert('Mets la quantité');return;} if(physique===0)physique=qte;
   let ex=STOCK.find(x=>x.nom.toLowerCase()===nom.toLowerCase() && x.type===type);
   if(ex){ex.qte+=qte;ex.physique+=physique;ex.achat=achat;ex.vente=vente;ex.seuil=seuil;} else STOCK.push({nom,qte,physique,achat,vente,seuil,type});
-  sauvegarder();afficherStock();
-  document.getElementById('sNom').value='';document.getElementById('sQte').value='';document.getElementById('sPhysique').value='';document.getElementById('sAchat').value='';document.getElementById('sVente').value='';document.getElementById('sSeuil').value='5';
-  showMsg('✅ Enregistré : '+nom+' ['+type.toUpperCase()+'] x'+qte);document.getElementById('msgAchat').innerText='✅ Enregistré : '+nom+' ['+type.toUpperCase()+'] x'+qte;
+  sauvegarder();afficherStock();document.getElementById('sNom').value='';document.getElementById('sQte').value='';document.getElementById('sPhysique').value='';document.getElementById('sAchat').value='';document.getElementById('sVente').value='';document.getElementById('sSeuil').value='5';showMsg('✅ '+nom+' ['+type.toUpperCase()+'] x'+qte);document.getElementById('msgAchat').innerText='✅ '+nom+' ['+type.toUpperCase()+'] x'+qte;
 }
 function supprimerStock(i){if(confirm('Supprimer ?')){STOCK.splice(i,1);sauvegarder();afficherStock();}}
-function corrigerPhysique(i){let nv=prompt('Combien dans l\'armoire pour '+STOCK[i].nom+' ?',STOCK[i].physique);if(nv===null)return;nv=parseInt(nv)||0;STOCK[i].physique=nv;STOCK[i].qte=nv;sauvegarder();afficherStock();showMsg('✅ Corrigé : '+STOCK[i].nom+' = '+nv);}
-function reparerStock(){if(confirm('Remettre les médicaments de base ?')){DEFAULT_STOCK.forEach(d=>{if(!STOCK.find(s=>s.nom.toLowerCase()===d.nom.toLowerCase()))STOCK.push(JSON.parse(JSON.stringify(d)));});if(STOCK.length===0)STOCK=JSON.parse(JSON.stringify(DEFAULT_STOCK));sauvegarder();afficherStock();showMsg('Stock réparé ✅');}}
+function corrigerPhysique(i){let nv=prompt('Combien dans l\'armoire pour '+STOCK[i].nom+' ?',STOCK[i].physique);if(nv===null)return;nv=parseInt(nv)||0;STOCK[i].physique=nv;STOCK[i].qte=nv;sauvegarder();afficherStock();}
 function afficherStock(){
   let search=(document.getElementById('searchStock').value||'').toLowerCase();
-  let filtered=STOCK.filter(s=>s.nom.toLowerCase().includes(search) && (FILTRE==='tous' || s.type===FILTRE));
-  document.getElementById('nbTotal').innerText=STOCK.length;
-  document.getElementById('nbPerso').innerText=STOCK.filter(s=>s.type==='personnel').length;
-  document.getElementById('nbEtat').innerText=STOCK.filter(s=>s.type==='etat').length;
-  document.getElementById('nbRupture').innerText=STOCK.filter(s=>s.qte===0).length;
-  document.getElementById('tbodyStock').innerHTML=filtered.map((s,idx)=>{let i=STOCK.indexOf(s);let badge=s.type==='etat'?'<span class="badge-etat">🔵 ÉTAT</span>':'<span class="badge-perso">🟢 PERSONNEL</span>';let alerte=s.qte===0?'<span class="alert">RUPTURE !</span>':s.qte<=s.seuil?'<span class="warn">⚠️ BIENTÔT FINI</span>':'<span class="ok-stock">DISPONIBLE</span>';return `<tr><td><b>${idx+1}</b></td><td>${badge}</td><td><b>${s.nom}</b></td><td><b>${s.qte}</b></td><td>${s.physique}</td><td>${s.achat.toLocaleString()} GNF</td><td>${s.vente.toLocaleString()} GNF</td><td>${alerte}</td><td><button class="editbtn" onclick="corrigerPhysique(${i})">📦 Corriger</button> <button class="xbtn" onclick="supprimerStock(${i})">X</button></td></tr>`;}).join('');
+  let filtered=STOCK.filter(s=>s.nom.toLowerCase().includes(search)&&(FILTRE==='tous'||s.type===FILTRE));
+  document.getElementById('nbTotal').innerText=STOCK.length;document.getElementById('nbPerso').innerText=STOCK.filter(s=>s.type==='personnel').length;document.getElementById('nbEtat').innerText=STOCK.filter(s=>s.type==='etat').length;document.getElementById('nbRupture').innerText=STOCK.filter(s=>s.qte===0).length;
+  document.getElementById('tbodyStock').innerHTML=filtered.map((s,idx)=>{let i=STOCK.indexOf(s);let badge=s.type==='etat'?'<span class="badge-etat">🔵 ÉTAT</span>':'<span class="badge-perso">🟢 PERSONNEL</span>';let alerte=s.qte===0?'<span class="alert">RUPTURE</span>':s.qte<=s.seuil?'<span class="warn">BIENTÔT FINI</span>':'<span class="ok-stock">DISPONIBLE</span>';return `<tr><td>${idx+1}</td><td>${badge}</td><td><b>${s.nom}</b></td><td><b>${s.qte}</b></td><td>${s.physique}</td><td>${s.achat.toLocaleString()}</td><td>${s.vente.toLocaleString()}</td><td>${alerte}</td><td><button class="editbtn" onclick="corrigerPhysique(${i})">Corriger</button> <button class="xbtn" onclick="supprimerStock(${i})">X</button></td></tr>`;}).join('');
 }
-function optionsMeds(selected){return `<option value="">-- Choisir médicament --</option>`+STOCK.map((s,idx)=>`<option value="${idx}" ${idx==selected?'selected':''}>${s.type==='etat'?'🔵 ÉTAT':'🟢 PERSO'} - ${s.nom} - Stock: ${s.qte} - ${s.vente} GNF</option>`).join('');}
-function ajouterLigneMed(){let div=document.createElement('div');div.className='ligne-med';div.innerHTML=`<select class="medNom" onchange="calculTotal()">${optionsMeds('')}</select><input class="medQte" type="number" value="1" min="1" oninput="calculTotal()" placeholder="Qté"><button type="button" class="xbtn" onclick="this.parentElement.remove();calculTotal()">X</button>`;document.getElementById('lignesMeds').appendChild(div);calculTotal();}
-function getTotals(){
-  let totalPerso=0,totalEtat=0;
-  document.querySelectorAll('#lignesMeds .ligne-med').forEach(row=>{let idx=row.querySelector('.medNom').value;let qte=parseInt(row.querySelector('.medQte').value)||0;if(idx===''||qte<=0)return;let med=STOCK[parseInt(idx)];if(!med)return;if(med.type==='etat')totalEtat+=med.vente*qte;else totalPerso+=med.vente*qte;});
-  return {totalPerso,totalEtat,total:totalPerso+totalEtat};
-}
+function optionsMeds(sel){return `<option value="">-- Choisir --</option>`+STOCK.map((s,idx)=>`<option value="${idx}" ${idx==sel?'selected':''}>${s.type==='etat'?'🔵 ÉTAT':'🟢 PERSO'} - ${s.nom} - Stock:${s.qte} - ${s.vente} GNF</option>`).join('');}
+function ajouterLigneMed(){let div=document.createElement('div');div.className='ligne-med';div.innerHTML=`<select class="medNom" onchange="calculTotal()">${optionsMeds('')}</select><input class="medQte" type="number" value="1" min="1" oninput="calculTotal()"><button type="button" class="xbtn" onclick="this.parentElement.remove();calculTotal()">X</button>`;document.getElementById('lignesMeds').appendChild(div);calculTotal();}
+function getTotals(){let tp=0,te=0;document.querySelectorAll('#lignesMeds .ligne-med').forEach(row=>{let idx=row.querySelector('.medNom').value;let qte=parseInt(row.querySelector('.medQte').value)||0;if(idx===''||qte<=0)return;let med=STOCK[parseInt(idx)];if(!med)return;if(med.type==='etat')te+=med.vente*qte;else tp+=med.vente*qte;});return {totalPerso:tp,totalEtat:te,total:tp+te};}
 function calculTotal(){let t=getTotals();document.getElementById('totalPerso').innerText=t.totalPerso.toLocaleString()+' GNF';document.getElementById('totalEtat').innerText=t.totalEtat.toLocaleString()+' GNF';document.getElementById('totalTrait').innerText=t.total.toLocaleString()+' GNF';calculReste();return t.total;}
-function calculReste(){let t=getTotals();let payeP=parseInt(document.getElementById('pPayePerso').value)||0;let payeE=parseInt(document.getElementById('pPayeEtat').value)||0;let resteP=Math.max(0,t.totalPerso-payeP);let resteE=Math.max(0,t.totalEtat-payeE);document.getElementById('restePerso').innerText=resteP.toLocaleString()+' GNF';document.getElementById('resteEtat').innerText=resteE.toLocaleString()+' GNF';return {resteP,resteE};}
+function calculReste(){let t=getTotals();let pp=parseInt(document.getElementById('pPayePerso').value)||0;let pe=parseInt(document.getElementById('pPayeEtat').value)||0;document.getElementById('restePerso').innerText=Math.max(0,t.totalPerso-pp).toLocaleString()+' GNF';document.getElementById('resteEtat').innerText=Math.max(0,t.totalEtat-pe).toLocaleString()+' GNF';}
 function validerTraitement(){
-  let nom=document.getElementById('pNom').value.trim();let age=document.getElementById('pAge').value||'';let sympt=document.getElementById('pSympt').value.trim();
-  if(!nom){alert('Mets le nom du patient');return;}
+  let nom=document.getElementById('pNom').value.trim();let age=document.getElementById('pAge').value||'';let sympt=document.getElementById('pSympt').value.trim();if(!nom){alert('Mets le nom du patient');return;}
   let lignes=[];let ok=true;
-  document.querySelectorAll('#lignesMeds .ligne-med').forEach(row=>{let idx=row.querySelector('.medNom').value;let qte=parseInt(row.querySelector('.medQte').value)||0;if(idx===''||qte<=0)return;let med=STOCK[parseInt(idx)];if(!med){ok=false;return;}if(med.qte<qte){alert('⚠️ Pas assez de stock pour '+med.nom+' ! Stock = '+med.qte+' ['+med.type.toUpperCase()+']');ok=false;return;}lignes.push({nom:med.nom,qte:qte,prix:med.vente,achat:med.achat,type:med.type});});
-  if(!ok)return; if(lignes.length===0){alert('Choisis au moins 1 médicament');return;}
-  let t=getTotals();
-  let payeP=parseInt(document.getElementById('pPayePerso').value)||0;
-  let payeE=parseInt(document.getElementById('pPayeEtat').value)||0;
-  if(payeP>t.totalPerso){alert('Il paie trop pour Personnel ! Total Perso = '+t.totalPerso+' GNF');return;}
-  if(payeE>t.totalEtat){alert('Il paie trop pour État ! Total État = '+t.totalEtat+' GNF');return;}
-  let resteP=t.totalPerso-payeP;let resteE=t.totalEtat-payeE;
-  lignes.forEach(l=>{let med=STOCK.find(s=>s.nom===l.nom && s.type===l.type);if(med){med.qte-=l.qte;med.physique-=l.qte;if(med.physique<0)med.physique=0;}});
-  let benefPerso=lignes.filter(l=>l.type==='personnel').reduce((a,l)=>a+(l.prix-l.achat)*l.qte,0);
-  let date=new Date().toLocaleString('fr-FR');
-  TRAITEMENTS.unshift({nom,age,sympt,lignes,total:t.total,totalPerso:t.totalPerso,totalEtat:t.totalEtat,payePerso:payeP,payeEtat:payeE,restePerso:resteP,resteEtat:resteE,benef:benefPerso,date});
-  if(payeP>0) CAISSE.unshift({patient:nom,montant:payeP,date:date,type:'Traitement PERSO - '+nom,caisse:'personnel'});
-  if(payeE>0) CAISSE.unshift({patient:nom,montant:payeE,date:date,type:'Traitement ÉTAT - '+nom,caisse:'etat'});
-  sauvegarder();afficherStock();afficherTrait();afficherDettes();afficherCaisse();
+  document.querySelectorAll('#lignesMeds .ligne-med').forEach(row=>{let idx=row.querySelector('.medNom').value;let qte=parseInt(row.querySelector('.medQte').value)||0;if(idx===''||qte<=0)return;let med=STOCK[parseInt(idx)];if(!med){ok=false;return;}if(med.qte<qte){alert('⚠️ Pas assez de stock pour '+med.nom+' ['+med.type.toUpperCase()+'] Stock='+med.qte);ok=false;return;}lignes.push({nom:med.nom,qte,prix:med.vente,achat:med.achat,type:med.type});});
+  if(!ok)return;if(lignes.length===0){alert('Choisis au moins 1 médicament');return;}
+  let t=getTotals();let pp=parseInt(document.getElementById('pPayePerso').value)||0;let pe=parseInt(document.getElementById('pPayeEtat').value)||0;
+  if(pp>t.totalPerso){alert('Trop payé Personnel');return;} if(pe>t.totalEtat){alert('Trop payé État');return;}
+  let rp=t.totalPerso-pp, re=t.totalEtat-pe;
+  lignes.forEach(l=>{let med=STOCK.find(s=>s.nom===l.nom&&s.type===l.type);if(med){med.qte-=l.qte;med.physique-=l.qte;if(med.physique<0)med.physique=0;}});
+  let date=new Date();let dateISO=date.toISOString().slice(0,10);let dateStr=date.toLocaleString('fr-FR');
+  let benef=lignes.filter(l=>l.type==='personnel').reduce((a,l)=>a+(l.prix-l.achat)*l.qte,0);
+  TRAITEMENTS.unshift({nom,age,sympt,lignes,total:t.total,totalPerso:t.totalPerso,totalEtat:t.totalEtat,payePerso:pp,payeEtat:pe,restePerso:rp,resteEtat:re,benef,date:dateStr,dateISO,heure:dateStr});
+  if(pp>0)CAISSE.unshift({patient:nom,montant:pp,date:dateStr,dateISO,type:'Traitement PERSO - '+nom,caisse:'personnel'});
+  if(pe>0)CAISSE.unshift({patient:nom,montant:pe,date:dateStr,dateISO,type:'Traitement ÉTAT - '+nom,caisse:'etat'});
+  sauvegarder();afficherStock();afficherTrait();afficherDettes();afficherCaisse();afficherRapport();afficherParJour();
   document.getElementById('pNom').value='';document.getElementById('pAge').value='';document.getElementById('pSympt').value='';document.getElementById('pPayePerso').value='';document.getElementById('pPayeEtat').value='';document.getElementById('lignesMeds').innerHTML='';ajouterLigneMed();calculTotal();
-  showMsg('✅ Traitement validé ! Perso: '+payeP.toLocaleString()+' / État: '+payeE.toLocaleString());
-  document.getElementById('msgTrait').innerText='✅ Validé ! Dette Perso: '+resteP.toLocaleString()+' | Dette État: '+resteE.toLocaleString();
-  showTab('caisse');
+  showMsg('✅ Traitement validé ! Perso '+pp.toLocaleString()+' / État '+pe.toLocaleString());document.getElementById('msgTrait').innerText='✅ Validé ! Dette Perso: '+rp.toLocaleString()+' | Dette État: '+re.toLocaleString();showPage('carnet');
 }
-function supprimerTrait(i){if(confirm('Supprimer ce traitement ? Le stock sera remis.')){let t=TRAITEMENTS[i];t.lignes.forEach(l=>{let med=STOCK.find(s=>s.nom===l.nom && s.type===l.type);if(med){med.qte+=l.qte;med.physique+=l.qte;}});TRAITEMENTS.splice(i,1);sauvegarder();afficherStock();afficherTrait();afficherDettes();afficherCaisse();}}
+function supprimerTrait(i){if(confirm('Supprimer ce traitement ? Stock remis.')){let t=TRAITEMENTS[i];t.lignes.forEach(l=>{let med=STOCK.find(s=>s.nom===l.nom&&s.type===l.type);if(med){med.qte+=l.qte;med.physique+=l.qte;}});TRAITEMENTS.splice(i,1);sauvegarder();afficherStock();afficherTrait();afficherDettes();afficherCaisse();afficherRapport();afficherParJour();}}
 function afficherTrait(){
-  let search=(document.getElementById('searchTrait').value||'').toLowerCase();
-  let filtered=TRAITEMENTS.filter(t=>t.nom.toLowerCase().includes(search));
-  document.getElementById('nbPatients').innerText=TRAITEMENTS.length;
-  document.getElementById('totalPersoTrait').innerText=TRAITEMENTS.reduce((a,t)=>a+(t.totalPerso||0),0).toLocaleString();
-  document.getElementById('totalEtatTrait').innerText=TRAITEMENTS.reduce((a,t)=>a+(t.totalEtat||0),0).toLocaleString();
-  if(filtered.length===0){document.getElementById('listeTrait').innerHTML='<p style="text-align:center;color:#666">Aucun traitement pour le moment.</p>';return;}
-  document.getElementById('listeTrait').innerHTML=filtered.map(t=>{let idx=TRAITEMENTS.indexOf(t);let meds=t.lignes.map(l=>`${l.type==='etat'?'🔵 ÉTAT':'🟢 PERSO'} ${l.nom} x${l.qte} = ${(l.prix*l.qte).toLocaleString()} GNF`).join('<br>');let statut=(t.restePerso>0||t.resteEtat>0)?`<span style="color:#c0392b;font-weight:bold">⚠️ Dette Perso: ${(t.restePerso||0).toLocaleString()} | Dette État: ${(t.resteEtat||0).toLocaleString()}</span>`:`<span style="color:#0b6e4f;font-weight:bold">✅ Payé en totalité</span>`;return `<div class="trait-item"><b>🧑 ${t.nom} (${t.age||'?'} ans)</b> - <small>${t.date}</small><br><small>Signes : ${t.sympt||'-'}</small><br><small>${meds}</small><br><b>Total Perso : ${(t.totalPerso||0).toLocaleString()} | Total État : ${(t.totalEtat||0).toLocaleString()} | Payé Perso : ${(t.payePerso||0).toLocaleString()} | Payé État : ${(t.payeEtat||0).toLocaleString()}</b><br>${statut}<br><button class="btn btn-red" style="padding:8px;margin-top:6px" onclick="supprimerTrait(${idx})">Supprimer</button></div>`;}).join('');
+  let search=(document.getElementById('searchTrait').value||'').toLowerCase();let filtered=TRAITEMENTS.filter(t=>t.nom.toLowerCase().includes(search));
+  if(filtered.length===0){document.getElementById('listeTrait').innerHTML='<p style="text-align:center;color:#666">Aucun patient pour le moment.</p>';return;}
+  document.getElementById('listeTrait').innerHTML=filtered.map(t=>{let idx=TRAITEMENTS.indexOf(t);let meds=t.lignes.map(l=>`${l.type==='etat'?'🔵 ÉTAT':'🟢 PERSO'} ${l.nom} x${l.qte} = ${(l.prix*l.qte).toLocaleString()} GNF`).join('<br>');let statut=((t.restePerso||0)>0||(t.resteEtat||0)>0)?`<span style="color:#c0392b;font-weight:bold">⚠️ Dette Perso: ${(t.restePerso||0).toLocaleString()} | Dette État: ${(t.resteEtat||0).toLocaleString()}</span>`:`<span style="color:#0b6e4f;font-weight:bold">✅ Payé</span>`;return `<div class="trait-item"><b>🧑 ${t.nom} (${t.age||'?'} ans)</b> - <small>${t.date||t.dateISO||''}</small><br><small>Signes: ${t.sympt||'-'}</small><br><small>${meds}</small><br><b>Perso: ${(t.totalPerso||0).toLocaleString()} | État: ${(t.totalEtat||0).toLocaleString()} | Payé Perso: ${(t.payePerso||0).toLocaleString()} | Payé État: ${(t.payeEtat||0).toLocaleString()}</b><br>${statut}<br><button class="btn btn-red" style="padding:8px;margin-top:6px" onclick="supprimerTrait(${idx})">Supprimer</button></div>`;}).join('');
 }
 function payerDette(idx,quel){
-  let t=TRAITEMENTS[idx];
-  let reste=quel==='personnel'?t.restePerso:t.resteEtat;
-  if(!t||reste<=0) return;
-  let montant=prompt('Combien '+t.nom+' paie pour '+quel.toUpperCase()+' ? Dette = '+reste.toLocaleString()+' GNF', reste);
-  if(montant===null) return; montant=parseInt(montant)||0;
-  if(montant<=0){alert('Mets un montant');return;}
-  if(montant>reste){alert('Il ne doit que '+reste+' GNF');return;}
-  if(quel==='personnel'){t.payePerso+=montant; t.restePerso-=montant;} else {t.payeEtat+=montant; t.resteEtat-=montant;}
-  let date=new Date().toLocaleString('fr-FR');
-  CAISSE.unshift({patient:t.nom,montant:montant,date:date,type:'Paiement Dette '+(quel==='personnel'?'PERSO':'ÉTAT')+' - '+t.nom,caisse:quel});
-  sauvegarder();afficherTrait();afficherDettes();afficherCaisse();
-  showMsg('✅ '+montant.toLocaleString()+' GNF reçu pour '+quel.toUpperCase());
+  let t=TRAITEMENTS[idx];let reste=quel==='personnel'?t.restePerso:t.resteEtat;if(!t||reste<=0)return;
+  let m=prompt('Combien '+t.nom+' paie pour '+quel.toUpperCase()+' ? Dette = '+reste.toLocaleString()+' GNF',reste);if(m===null)return;m=parseInt(m)||0;if(m<=0){alert('Mets un montant');return;}if(m>reste){alert('Il ne doit que '+reste);return;}
+  if(quel==='personnel'){t.payePerso+=m;t.restePerso-=m;}else{t.payeEtat+=m;t.resteEtat-=m;}
+  let date=new Date();CAISSE.unshift({patient:t.nom,montant:m,date:date.toLocaleString('fr-FR'),dateISO:date.toISOString().slice(0,10),type:'Paiement Dette '+(quel==='personnel'?'PERSO':'ÉTAT')+' - '+t.nom,caisse:quel});
+  sauvegarder();afficherTrait();afficherDettes();afficherCaisse();showMsg('✅ '+m.toLocaleString()+' GNF reçu pour '+quel.toUpperCase());
 }
 function afficherDettes(){
   let search=(document.getElementById('searchDette').value||'').toLowerCase();
-  let dettes=TRAITEMENTS.filter(t=>((t.restePerso||0)>0 || (t.resteEtat||0)>0) && t.nom.toLowerCase().includes(search));
-  document.getElementById('totalDettePerso').innerText=TRAITEMENTS.reduce((a,t)=>a+(t.restePerso||0),0).toLocaleString();
-  document.getElementById('totalDetteEtat').innerText=TRAITEMENTS.reduce((a,t)=>a+(t.resteEtat||0),0).toLocaleString();
-  document.getElementById('nbDetteKpi').innerText=TRAITEMENTS.filter(t=>(t.restePerso||0)>0 || (t.resteEtat||0)>0).length;
-  if(dettes.length===0){document.getElementById('listeDettes').innerHTML='<p style="text-align:center;color:#0b6e4f;font-weight:bold">✅ Aucune dette.</p>';return;}
-  document.getElementById('listeDettes').innerHTML=dettes.map(t=>{let idx=TRAITEMENTS.indexOf(t);return `<div class="dette-item"><b>🧑 ${t.nom}</b> - <small>${t.date}</small><br><b style="color:#0b6e4f">Dette Perso : ${(t.restePerso||0).toLocaleString()} GNF</b> ${(t.restePerso||0)>0?`<button class="btn btn-green" style="padding:8px;margin-top:4px" onclick="payerDette(${idx},'personnel')">💰 PAYER DETTE PERSO</button>`:''}<br><b style="color:#1a73e8">Dette État : ${(t.resteEtat||0).toLocaleString()} GNF</b> ${(t.resteEtat||0)>0?`<button class="btn btn-blue" style="padding:8px;margin-top:4px" onclick="payerDette(${idx},'etat')">💰 PAYER DETTE ÉTAT</button>`:''}</div>`;}).join('');
+  let dettes=TRAITEMENTS.filter(t=>((t.restePerso||0)>0||(t.resteEtat||0)>0)&&t.nom.toLowerCase().includes(search));
+  if(dettes.length===0){document.getElementById('listeDettes').innerHTML='<p style="text-align:center;color:#0b6e4f;font-weight:bold">✅ Aucune dette.</p>';}else{
+  document.getElementById('listeDettes').innerHTML=dettes.map(t=>{let idx=TRAITEMENTS.indexOf(t);return `<div class="trait-item" style="background:#fff3cd"><b>🧑 ${t.nom}</b> - <small>${t.date||''}</small><br><b style="color:#0b6e4f">Dette Perso: ${(t.restePerso||0).toLocaleString()} GNF</b> ${(t.restePerso||0)>0?`<button class="btn btn-green" style="padding:8px" onclick="payerDette(${idx},'personnel')">💰 PAYER DETTE PERSO</button>`:''}<br><b style="color:#1a73e8">Dette État: ${(t.resteEtat||0).toLocaleString()} GNF</b> ${(t.resteEtat||0)>0?`<button class="btn btn-blue" style="padding:8px" onclick="payerDette(${idx},'etat')">💰 PAYER DETTE ÉTAT</button>`:''}</div>`;}).join('');}
+  let payees=CAISSE.filter(c=>c.type.includes('Dette'));
+  document.getElementById('listeDettesPayees').innerHTML=payees.length===0?'<p style="text-align:center;color:#666">Aucune dette payée encore.</p>':payees.slice(0,30).map(c=>`<div class="trait-item"><b>${c.montant.toLocaleString()} GNF</b> - ${c.type}<br><small>${c.date}</small></div>`).join('');
 }
 function afficherCaisse(){
-  let totalP=CAISSE.filter(c=>c.caisse==='personnel').reduce((a,c)=>a+c.montant,0);
-  let totalE=CAISSE.filter(c=>c.caisse==='etat').reduce((a,c)=>a+c.montant,0);
-  document.getElementById('caissePerso').innerText=totalP.toLocaleString()+' GNF';
-  document.getElementById('caisseEtat').innerText=totalE.toLocaleString()+' GNF';
-  if(CAISSE.length===0){document.getElementById('listeCaisse').innerHTML='<p style="text-align:center;color:#666">Aucun argent encaissé.</p>';return;}
-  document.getElementById('listeCaisse').innerHTML=CAISSE.slice(0,50).map(c=>`<div class="trait-item"><b>${c.montant.toLocaleString()} GNF</b> - ${c.type}<br><small>${c.date}</small></div>`).join('');
+  let d=document.getElementById('dateCaisse');if(!d.value)d.value=new Date().toISOString().slice(0,10);
+  document.getElementById('dateJour').innerText=d.value;
+  let jour=CAISSE.filter(c=>c.dateISO===d.value);
+  let pj=jour.filter(c=>c.caisse==='personnel').reduce((a,c)=>a+c.montant,0);let ej=jour.filter(c=>c.caisse==='etat').reduce((a,c)=>a+c.montant,0);
+  document.getElementById('caissePersoJour').innerText=pj.toLocaleString();document.getElementById('caisseEtatJour').innerText=ej.toLocaleString();document.getElementById('caisseTotalJour').innerText=(pj+ej).toLocaleString()+' GNF';
+  document.getElementById('caissePerso').innerText=CAISSE.filter(c=>c.caisse==='personnel').reduce((a,c)=>a+c.montant,0).toLocaleString()+' GNF';
+  document.getElementById('caisseEtat').innerText=CAISSE.filter(c=>c.caisse==='etat').reduce((a,c)=>a+c.montant,0).toLocaleString()+' GNF';
+  document.getElementById('listeCaisse').innerHTML=CAISSE.length===0?'<p style="text-align:center;color:#666">Aucun encaissement.</p>':CAISSE.slice(0,50).map(c=>`<div class="trait-item"><b>${c.montant.toLocaleString()} GNF</b> - ${c.type}<br><small>${c.date}</small></div>`).join('');
 }
-charger();afficherStock();afficherTrait();afficherDettes();afficherCaisse();ajouterLigneMed();
+function afficherRapport(){
+  let mois=document.getElementById('moisRapport').value||'2026-12';
+  let tr=TRAITEMENTS.filter(t=>(t.dateISO||'').startsWith(mois));
+  let cs=CAISSE.filter(c=>(c.dateISO||'').startsWith(mois));
+  let cp=cs.filter(c=>c.caisse==='personnel').reduce((a,c)=>a+c.montant,0);let ce=cs.filter(c=>c.caisse==='etat').reduce((a,c)=>a+c.montant,0);
+  let dp=TRAITEMENTS.reduce((a,t)=>a+(t.restePerso||0),0);let de=TRAITEMENTS.reduce((a,t)=>a+(t.resteEtat||0),0);
+  let meds={};tr.forEach(t=>t.lignes.forEach(l=>{meds[l.nom]=(meds[l.nom]||0)+l.qte;}));
+  let medsHtml=Object.keys(meds).length===0?'<p>Aucun médicament ce mois.</p>':Object.keys(meds).map(k=>`<div>• ${k} : <b>${meds[k]}</b></div>`).join('');
+  document.getElementById('rapportContenu').innerHTML=`<p><b>Mois : ${mois}</b></p><p>👥 Patients traités : <b>${tr.length}</b></p><p>💰 Caisse Personnel : <b>${cp.toLocaleString()} GNF</b></p><p>💰 Caisse État : <b>${ce.toLocaleString()} GNF</b></p><p>💰 Total Caisse : <b>${(cp+ce).toLocaleString()} GNF</b></p><p>⚠️ Dette Perso restante : <b>${dp.toLocaleString()} GNF</b></p><p>⚠️ Dette État restante : <b>${de.toLocaleString()} GNF</b></p><hr><p><b>💊 Médicaments utilisés ce mois :</b></p>${medsHtml}`;
+}
+function activerGPS(){
+  if(!navigator.geolocation){alert('GPS non supporté sur ce téléphone');return;}
+  document.getElementById('gpsInfo').innerHTML='⏳ Recherche GPS...';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    let lat=pos.coords.latitude.toFixed(6),lon=pos.coords.longitude.toFixed(6);let date=new Date().toLocaleString('fr-FR');
+    GPSHIST.unshift({lat,lon,date});sauvegarder();afficherGPS();
+    document.getElementById('gpsTop').innerText='📍 GPS : '+lat+', '+lon;
+    document.getElementById('gpsBas').innerText='📍 GPS activé - Position enregistrée : '+lat+', '+lon;
+    showMsg('✅ GPS enregistré !');
+  },err=>{document.getElementById('gpsInfo').innerHTML='❌ GPS refusé. Active la localisation du téléphone.';});
+}
+function afficherGPS(){
+  if(GPSHIST.length===0){document.getElementById('gpsInfo').innerHTML='<p style="text-align:center;color:#666">Aucune position encore. Clique sur ACTIVER GPS.</p>';document.getElementById('gpsHistorique').innerHTML='';return;}
+  let g=GPSHIST[0];document.getElementById('gpsInfo').innerHTML=`<div class="gps-ok">📍 Dernière position : ${g.lat}, ${g.lon}<br><small>${g.date} - Filanidialakoro</small><br><a href="https://maps.google.com/?q=${g.lat},${g.lon}" target="_blank">🗺️ Voir sur Google Maps</a></div>`;
+  document.getElementById('gpsHistorique').innerHTML='<h4>Historique</h4>'+GPSHIST.slice(0,10).map(x=>`<div class="trait-item">${x.lat}, ${x.lon} - <small>${x.date}</small></div>`).join('');
+  document.getElementById('gpsTop').innerText='📍 GPS : '+g.lat+', '+g.lon;document.getElementById('gpsBas').innerText='📍 GPS activé - Position enregistrée : '+g.lat+', '+g.lon;
+}
+function ajouterAchat(){
+  let type=document.getElementById('aType').value;let four=document.getElementById('aFournisseur').value.trim()||'Inconnu';let nom=document.getElementById('aNom').value.trim();let qte=parseInt(document.getElementById('aQte').value)||0;let prix=parseInt(document.getElementById('aPrix').value)||0;
+  if(!nom||qte<=0){alert('Mets nom + quantité');return;}
+  let date=new Date();ACHATS.unshift({four,nom,qte,prix,type,date:date.toLocaleString('fr-FR'),dateISO:date.toISOString().slice(0,10)});
+  let ex=STOCK.find(s=>s.nom.toLowerCase()===nom.toLowerCase()&&s.type===type);
+  if(ex){ex.qte+=qte;ex.physique+=qte;}else{STOCK.push({nom,qte,physique:qte,achat:qte>0?Math.round(prix/qte):0,vente:0,seuil:5,type});}
+  sauvegarder();afficherStock();afficherAchats();document.getElementById('aFournisseur').value='';document.getElementById('aNom').value='';document.getElementById('aQte').value='';document.getElementById('aPrix').value='';showMsg('✅ Achat enregistré + Stock augmenté');
+}
+function afficherAchats(){document.getElementById('listeAchats').innerHTML=ACHATS.length===0?'<p style="text-align:center;color:#666">Aucun achat.</p>':ACHATS.map(a=>`<div class="trait-item">${a.type==='etat'?'🔵 ÉTAT':'🟢 PERSO'} <b>${a.nom} x${a.qte}</b> - ${a.prix.toLocaleString()} GNF<br><small>${a.four} - ${a.date}</small></div>`).join('');}
+function syncMois(){document.getElementById('moisParJour').value=document.getElementById('moisParJour2').value;afficherParJour();}
+function afficherParJour(){
+  let mois=document.getElementById('moisParJour').value||'2026-12';document.getElementById('moisParJour2').value=mois;
+  let [y,m]=mois.split('-').map(Number);let nb=new Date(y,m,0).getDate();
+  document.getElementById('titreMois').innerText='📅 '+mois+' - '+nb+' jours';
+  let html='';for(let d=1;d<=nb;d++){let ds=mois+'-'+String(d).padStart(2,'0');let isToday=ds===new Date().toISOString().slice(0,10);html+=`<button class="${JOUR_SEL===ds?'active':''} ${isToday?'today':''}" onclick="voirJour('${ds}',${d})">${d}</button>`;}
+  document.getElementById('calJours').innerHTML=html;document.getElementById('calJours2').innerHTML=html;
+  if(JOUR_SEL)voirJour(JOUR_SEL,parseInt(JOUR_SEL.slice(-2)));
+}
+function voirJour(ds,d){
+  JOUR_SEL=ds;afficherParJour();
+  let tr=TRAITEMENTS.filter(t=>t.dateISO===ds);
+  let meds={};tr.forEach(t=>t.lignes.forEach(l=>{meds[l.nom+' ['+(l.type==='etat'?'ÉTAT':'PERSO')+']']=(meds[l.nom+' ['+(l.type==='etat'?'ÉTAT':'PERSO')+']']||0)+l.qte;}));
+  let medsHtml=Object.keys(meds).length===0?'<p>Aucun médicament ce jour.</p>':Object.keys(meds).map(k=>`<div>• ${k} : <b>${meds[k]}</b></div>`).join('');
+  let patientsHtml=tr.length===0?'':tr.map(t=>`<div class="trait-item">🧑 ${t.nom} - ${t.lignes.map(l=>l.nom+' x'+l.qte).join(', ')} - Total ${(t.total||0).toLocaleString()} GNF</div>`).join('');
+  let totalC=CAISSE.filter(c=>c.dateISO===ds).reduce((a,c)=>a+c.montant,0);
+  let txt=`<div class="card"><h4>📅 Jour ${ds} - ${tr.length} patient(s) - Caisse ${totalC.toLocaleString()} GNF</h4>${medsHtml}${patientsHtml}</div>`;
+  document.getElementById('detailJour').innerHTML=txt;document.getElementById('detailJour2').innerHTML=txt;
+}
+charger();afficherStock();afficherTrait();afficherDettes();afficherCaisse();afficherRapport();afficherAchats();afficherGPS();afficherParJour();ajouterLigneMed();
 </script>
 </body>
 </html>
