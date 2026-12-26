@@ -29,18 +29,10 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px} th,td{b
 .somme-box{background:#e8f5e9;padding:6px;border-radius:6px;text-align:center;font-weight:bold;color:#2e7d32}
 .jour-box{background:#fff3cd;padding:10px;border-radius:8px;text-align:center;font-weight:bold;margin-top:8px;border:1px solid #ffca28}
 .jour-box2{background:#d4edda;padding:10px;border-radius:8px;text-align:center;font-weight:bold;margin-top:8px;border:1px solid #28a745}
-.pres-menu{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
-.pres-menu button{white-space:nowrap;padding:9px 12px;border:1px solid #ddd;border-radius:20px;background:#f8f9fa;font-weight:bold;cursor:pointer}
-.pres-menu button.active{background:#1877f2;color:#fff;border-color:#1877f2}
-.pres-page{display:none}.pres-page.active{display:block}
-.badge-pres{padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold;color:#fff}
-.badge-green{background:#42b72a}.badge-orange{background:#ff9800}.badge-red{background:#e74c3c}
-.pres-info{background:#e8f5e9;padding:10px;border-radius:8px;text-align:center;font-weight:bold;font-size:13px;margin-bottom:8px}
 .dette-menu{display:flex;gap:6px;margin:8px 0}
 .dette-menu button{flex:1;padding:10px;border:1px solid #ddd;border-radius:20px;background:#f8f9fa;font-weight:bold;cursor:pointer}
 .dette-menu button.active{background:#1877f2;color:#fff}
 .dette-page{display:none}.dette-page.active{display:block}
-.reste-box{background:#ffebee;padding:10px;border-radius:8px;text-align:center;font-weight:bold;margin-top:8px;border:1px solid #e74c3c;color:#c62828}
 .stock-alerte-box{display:flex;gap:6px;margin:8px 0}
 .stock-alerte-box div{flex:1;padding:10px;border-radius:8px;text-align:center;font-weight:bold;font-size:13px}
 .badge-stock{padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold;color:#fff;white-space:nowrap}
@@ -48,7 +40,6 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px} th,td{b
 .caisse-menu button{flex:1;padding:10px;border:1px solid #ddd;border-radius:20px;background:#f8f9fa;font-weight:bold;cursor:pointer}
 .caisse-menu button.active{background:#1877f2;color:#fff}
 .caisse-page{display:none}.caisse-page.active{display:block}
-.caisse-reste{background:#e8f5e9;padding:12px;border-radius:8px;text-align:center;font-weight:bold;margin-top:8px;border:1px solid #42b72a;font-size:16px}
 .expire-box{display:flex;gap:6px;margin:8px 0}
 .expire-box div{flex:1;padding:10px;border-radius:8px;text-align:center;font-weight:bold;font-size:13px}
 .rapport-card{background:#f8f9fa;padding:12px;border-radius:10px;margin-top:10px;border:1px solid #e0e0e0}
@@ -68,7 +59,6 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px} th,td{b
 .suivi-table td.nom-med{text-align:left;font-weight:bold;background:#e8f5e9;min-width:140px}
 .suivi-table input.jour-input{width:42px;padding:6px;text-align:center;margin:0;font-size:13px;font-weight:bold}
 .suivi-table td.total-cell{background:#fff3cd;font-weight:bold;font-size:15px;min-width:70px}
-.suivi-total-final{background:#006644;color:#fff;padding:12px;border-radius:8px;text-align:center;font-weight:bold;margin-top:10px}
 @media print{body *{visibility:hidden}.carnet-fiche,.carnet-fiche *{visibility:visible}.carnet-fiche{position:absolute;left:0;top:0;width:100%}}
 </style>
 </head>
@@ -129,10 +119,12 @@ function autoDiagPlainte(){
 let stockFilter='all';
 function filterStock(f){stockFilter=f;loadStock();}
 function getExpireStat(dateStr){if(!dateStr)return{etat:'sans',label:'—',bg:''};let today=new Date();today.setHours(0,0,0,0);let exp=new Date(dateStr);exp.setHours(0,0,0,0);let diff=Math.ceil((exp-today)/(1000*60*60*24));if(diff<0)return{etat:'expire',label:'🔴 EXPIRÉ',bg:'#ffebee',diff:diff};if(diff<=60)return{etat:'bientot',label:'🟠 EXPIRE BIENTÔT<br><small>'+diff+' jours</small>',bg:'#fff3e0',diff:diff};return{etat:'bon',label:'🟢 BON<br><small>'+diff+' jours</small>',bg:'',diff:diff};}
-function loadStock(){db.ref('postes').on('value',snap=>{postesData=snap.val()||{};let t='<table><tr><th>N°</th><th>Nom</th><th>Stock</th><th>Seuil</th><th>État</th><th>Expiration</th><th>État Exp.</th><th>Prix</th><th>Total</th>'+(isPatron?'<th>X</th>':'')+'</tr>';let grandTotal=0;let nbRupture=0,nbAlerte=0,nbOk=0;let nbExpire=0,nbBientot=0,nbBon=0;let numeroOrdre=0;for(let k in postesData){let q=postesData[k].quantite||0;let p=postesData[k].prix||0;let seuil=postesData[k].seuil;if(seuil===undefined||seuil===null||seuil==='')seuil=5;let total=q*p;grandTotal+=total;let etat='',bg='';if(q===0){etat='<span class="badge-stock badge-red">🔴 RUPTURE</span>';bg='#ffebee';nbRupture++;}else if(q<=seuil){etat='<span class="badge-stock badge-orange">🟠 ALERTE</span>';bg='#fff3e0';nbAlerte++;}else{etat='<span class="badge-stock badge-green">🟢 OK</span>';nbOk++;}let expStr=postesData[k].expiration||'';let exp=getExpireStat(expStr);if(exp.etat==='expire')nbExpire++;else if(exp.etat==='bientot')nbBientot++;else if(exp.etat==='bon')nbBon++;if(stockFilter==='rupture'&&q!==0)continue;if(stockFilter==='alerte'&&!(q>0&&q<=seuil))continue;if(stockFilter==='ok'&&!(q>seuil))continue;if(stockFilter==='expire'&&exp.etat!=='expire')continue;if(stockFilter==='bientot'&&exp.etat!=='bientot')continue;if(stockFilter==='bon'&&exp.etat!=='bon')continue;numeroOrdre++;t+=`<tr><td>${numeroOrdre}</td><td><b>${postesData[k].nom||k}</b></td><td>${isPatron?`<input id="q_${k}" type="number" value="${q}" onchange="updateQ('${k}')">`:`<b>${q}</b>`}</td><td>${isPatron?`<input id="s_${k}" type="number" value="${seuil}" onchange="updateSeuil('${k}')">`:`<b>${seuil}</b>`}</td><td>${etat}</td><td>${isPatron?`<input id="e_${k}" type="date" value="${expStr}" onchange="updateExpire('${k}')">`:`<b>${expStr||'-'}</b>`}</td><td>${exp.label}</td><td>${isPatron?`<input id="p_${k}" type="number" value="${p}" onchange="updatePrix('${k}')">`:`<b>${p.toLocaleString()} GNF</b>`}</td><td><b>${total.toLocaleString()} GNF</b></td>${isPatron?`<td><button onclick="deleteMed('${k}')">X</button></td>`:''}</tr>`;}t+='</table>';document.getElementById('medTable').innerHTML=t;document.getElementById('totalStockBox').innerHTML=`<div class="total-box">💰 TOTAL STOCK : ${grandTotal.toLocaleString()} GNF</div>`;if(document.getElementById('stockAlerteResume'))document.getElementById('stockAlerteResume').innerHTML=`<div class="stock-alerte-box"><div style="background:#ffebee;color:#c62828">🔴 RUPTURE<br>${nbRupture}</div><div style="background:#fff3e0;color:#ef6c00">🟠 ALERTE<br>${nbAlerte}</div><div style="background:#e8f5e9;color:#2e7d32">🟢 OK<br>${nbOk}</div></div>`;if(document.getElementById('expireResume'))document.getElementById('expireResume').innerHTML=`<div class="expire-box"><div style="background:#ffebee;color:#c62828">🔴 EXPIRÉ<br>${nbExpire}</div><div style="background:#fff3e0;color:#ef6c00">🟠 BIENTÔT<br>${nbBientot}</div><div style="background:#e8f5e9;color:#2e7d32">🟢 BON<br>${nbBon}</div></div>`;updateAllSelects();if(document.getElementById('consultTable'))renderConsultations(allCons);});}
+function cleanNomMed(nom){if(!nom) return '';let n=nom.trim();if(n.toUpperCase().startsWith('TDR')) return 'TDR';if(n.includes('_')){let base=n.split('_')[0];if(base) return base;}return n;}
+function renommerMed(k){let actuel=postesData[k]?.nom||k;let nouveau=prompt("Corrige le nom :", cleanNomMed(actuel));if(nouveau===null) return;nouveau=nouveau.trim();if(!nouveau) return;db.ref('postes/'+k).update({nom:nouveau});alert('✅ Renommé en '+nouveau);}
+function loadStock(){db.ref('postes').on('value',snap=>{postesData=snap.val()||{};let t='<table><tr><th>N°</th><th>Nom</th><th>Stock</th><th>Seuil</th><th>État</th><th>Expiration</th><th>État Exp.</th><th>Prix</th><th>Total</th>'+(isPatron?'<th>Action</th>':'')+'</tr>';let grandTotal=0;let nbRupture=0,nbAlerte=0,nbOk=0;let nbExpire=0,nbBientot=0,nbBon=0;let numeroOrdre=0;for(let k in postesData){let q=postesData[k].quantite||0;let p=postesData[k].prix||0;let seuil=postesData[k].seuil;if(seuil===undefined||seuil===null||seuil==='')seuil=5;let total=q*p;grandTotal+=total;let etat='';if(q===0){etat='<span class="badge-stock badge-red">🔴 RUPTURE</span>';nbRupture++;}else if(q<=seuil){etat='<span class="badge-stock badge-orange">🟠 ALERTE</span>';nbAlerte++;}else{etat='<span class="badge-stock badge-green">🟢 OK</span>';nbOk++;}let expStr=postesData[k].expiration||'';let exp=getExpireStat(expStr);if(exp.etat==='expire')nbExpire++;else if(exp.etat==='bientot')nbBientot++;else if(exp.etat==='bon')nbBon++;if(stockFilter==='rupture'&&q!==0)continue;if(stockFilter==='alerte'&&!(q>0&&q<=seuil))continue;if(stockFilter==='ok'&&!(q>seuil))continue;if(stockFilter==='expire'&&exp.etat!=='expire')continue;if(stockFilter==='bientot'&&exp.etat!=='bientot')continue;if(stockFilter==='bon'&&exp.etat!=='bon')continue;numeroOrdre++;t+=`<tr><td>${numeroOrdre}</td><td><b>${cleanNomMed(postesData[k].nom||k)}</b><br><small style="color:#999">${postesData[k].nom||''}</small>${isPatron?`<br><button onclick="renommerMed('${k}')" style="padding:4px 8px;border-radius:6px;border:1px solid #1877f2;background:#fff;color:#1877f2;font-weight:bold;cursor:pointer">✏️ Renommer</button>`:''}</td><td>${isPatron?`<input id="q_${k}" type="number" value="${q}" onchange="updateQ('${k}')">`:`<b>${q}</b>`}</td><td>${isPatron?`<input id="s_${k}" type="number" value="${seuil}" onchange="updateSeuil('${k}')">`:`<b>${seuil}</b>`}</td><td>${etat}</td><td>${isPatron?`<input id="e_${k}" type="date" value="${expStr}" onchange="updateExpire('${k}')">`:`<b>${expStr||'-'}</b>`}</td><td>${exp.label}</td><td>${isPatron?`<input id="p_${k}" type="number" value="${p}" onchange="updatePrix('${k}')">`:`<b>${p.toLocaleString()} GNF</b>`}</td><td><b>${total.toLocaleString()} GNF</b></td>${isPatron?`<td><button onclick="deleteMed('${k}')">X</button></td>`:''}</tr>`;}t+='</table>';document.getElementById('medTable').innerHTML=t;document.getElementById('totalStockBox').innerHTML=`<div class="total-box">💰 TOTAL STOCK : ${grandTotal.toLocaleString()} GNF</div>`;if(document.getElementById('stockAlerteResume'))document.getElementById('stockAlerteResume').innerHTML=`<div class="stock-alerte-box"><div style="background:#ffebee;color:#c62828">🔴 RUPTURE<br>${nbRupture}</div><div style="background:#fff3e0;color:#ef6c00">🟠 ALERTE<br>${nbAlerte}</div><div style="background:#e8f5e9;color:#2e7d32">🟢 OK<br>${nbOk}</div></div>`;if(document.getElementById('expireResume'))document.getElementById('expireResume').innerHTML=`<div class="expire-box"><div style="background:#ffebee;color:#c62828">🔴 EXPIRÉ<br>${nbExpire}</div><div style="background:#fff3e0;color:#ef6c00">🟠 BIENTÔT<br>${nbBientot}</div><div style="background:#e8f5e9;color:#2e7d32">🟢 BON<br>${nbBon}</div></div>`;updateAllSelects();if(document.getElementById('consultTable'))renderConsultations(allCons);});}
 function updateSeuil(k){let s=document.getElementById('s_'+k).value;db.ref('postes/'+k+'/seuil').set(parseInt(s)||0);}
 function updateExpire(k){let v=document.getElementById('e_'+k).value;db.ref('postes/'+k+'/expiration').set(v||'');}
-function getSelectHTML(){let html='<option value="">Choisir médicament</option>';for(let k in postesData){let q=postesData[k].quantite||0;let seuil=postesData[k].seuil;if(seuil===undefined||seuil==='')seuil=5;let tag='';if(q===0)tag=' 🔴 RUPTURE';else if(q<=seuil)tag=' 🟠 ALERTE';html+=`<option value="${k}">${postesData[k].nom||k} (stock:${q} - prix:${postesData[k].prix||0})${tag}</option>`;}return html;}
+function getSelectHTML(){let html='<option value="">Choisir médicament</option>';for(let k in postesData){let q=postesData[k].quantite||0;let seuil=postesData[k].seuil;if(seuil===undefined||seuil==='')seuil=5;let tag='';if(q===0)tag=' 🔴 RUPTURE';else if(q<=seuil)tag=' 🟠 ALERTE';html+=`<option value="${k}">${cleanNomMed(postesData[k].nom||k)} (stock:${q} - prix:${postesData[k].prix||0})${tag}</option>`;}return html;}
 function calculTotalTrait(){let total=0;document.querySelectorAll('.med-row').forEach(r=>{let key=r.querySelector('.medSelect').value;let qte=parseInt(r.querySelector('.medQte').value)||0;let prix=postesData[key]?.prix||0;total+=prix*qte;});let box=document.getElementById('totalTraitBox');if(box) box.innerHTML='💰 TOTAL TRAITEMENT : '+total.toLocaleString()+' GNF';return total;}
 function addMedRow(){let div=document.createElement('div');div.className='med-row';div.innerHTML=`<select class="medSelect" onchange="calculTotalTrait()">${getSelectHTML()}</select><input type="number" class="medQte" placeholder="Qté" value="1" style="width:70px" oninput="calculTotalTrait()"><button class="btn btn-red" style="width:40px;padding:6px" onclick="this.parentElement.remove();calculTotalTrait()">X</button>`;document.getElementById('medRows').appendChild(div);calculTotalTrait();}
 function updateAllSelects(){let selHTML=getSelectHTML();document.querySelectorAll('.medSelect').forEach(sel=>{let val=sel.value;sel.innerHTML=selHTML;sel.value=val;});calculTotalTrait();}
@@ -142,7 +134,7 @@ function updatePrix(k){let p=document.getElementById('p_'+k).value;db.ref('poste
 function deleteMed(k){if(confirm('Supprimer?'))db.ref('postes/'+k).remove();}
 function saveConsultation(){
 let patient=document.getElementById('patientName').value.trim();if(!patient)return alert('Mets nom du patient');
-let sexe=document.getElementById('patientSexe').value||'';let age=document.getElementById('patientAge').value||'';let ageUnite=document.getElementById('patientAgeUnite').value||'Ans';let village=document.getElementById('patientVillage').value||'';let tel=document.getElementById('patientTel').value||'';let plainte=document.getElementById('patientPlainte').value||'';let examen=document.getElementById('patientExamen').value||'';let diagnostic=document.getElementById('patientDiag').value||'';let autoCauses=document.getElementById('autoDiagBox')?.innerText||'';let rows=document.querySelectorAll('.med-row');let meds=[];for(let r of rows){let key=r.querySelector('.medSelect').value;let qte=parseInt(r.querySelector('.medQte').value)||0;if(key&&qte>0){meds.push({key:key,nom:postesData[key]?.nom||key,qte:qte,prix:postesData[key]?.prix||0});}}if(meds.length===0)return alert('Ajoute au moins 1 médicament');
+let sexe=document.getElementById('patientSexe').value||'';let age=document.getElementById('patientAge').value||'';let ageUnite=document.getElementById('patientAgeUnite').value||'Ans';let village=document.getElementById('patientVillage').value||'';let tel=document.getElementById('patientTel').value||'';let plainte=document.getElementById('patientPlainte').value||'';let examen=document.getElementById('patientExamen').value||'';let diagnostic=document.getElementById('patientDiag').value||'';let autoCauses=document.getElementById('autoDiagBox')?.innerText||'';let rows=document.querySelectorAll('.med-row');let meds=[];for(let r of rows){let key=r.querySelector('.medSelect').value;let qte=parseInt(r.querySelector('.medQte').value)||0;if(key&&qte>0){meds.push({key:key,nom:cleanNomMed(postesData[key]?.nom||key),qte:qte,prix:postesData[key]?.prix||0});}}if(meds.length===0)return alert('Ajoute au moins 1 médicament');
 meds.forEach(m=>{
   let cur=postesData[m.key]?.quantite||0;
   db.ref('postes/'+m.key+'/quantite').set(cur-m.qte);
@@ -160,41 +152,21 @@ lastPatientSaved=patient;document.getElementById('patientName').value='';documen
 function goToCarnetFiche(nom){carnetPatientChoisi=nom;carnetFiltre='';loadCarnet();}
 let allCons={};
 function loadConsultations(){db.ref('consultations').on('value',snap=>{allCons=snap.val()||{};renderConsultations(allCons);});}
-function renderConsultations(data){let h='<table><tr><th>Date</th><th>Patient</th><th>📝 Plainte</th><th>🔬 Examen</th><th>🩺 Diagnostic</th><th>💊 Traitement</th><th>Somme</th></tr>';let keys=Object.keys(data).reverse();let totalJour=0;let qteJour=0;let aujourdhui=new Date().toLocaleDateString();for(let k of keys){let c=data[k];let medsTxt='';let sommeTotale=0;if(c.meds){c.meds.forEach(m=>{let pr=(m.prix&&m.prix>0)?m.prix:(postesData[m.key]?.prix||0);let pt=pr*m.qte;sommeTotale+=pt;medsTxt+=`<div>• ${m.nom} : <b>${m.qte}</b> x ${pr.toLocaleString()} = ${pt.toLocaleString()} GNF</div>`;});}if(c.date&&c.date.startsWith(aujourdhui)){totalJour+=sommeTotale;if(c.meds){c.meds.forEach(m=>{qteJour+=m.qte;});}}h+=`<tr><td>${c.date}</td><td><b>${c.patient}</b><br><small>${c.sexe||''} ${c.age||''}</small><br><small>📍 ${c.village||'-'}</small></td><td>${c.plainte||'-'}<br><small style="color:#b7791f">${c.causesAuto||''}</small></td><td>${c.examen||'-'}</td><td><b>${c.diagnostic||'-'}</b></td><td>${medsTxt||'-'}</td><td><div class="somme-box">${sommeTotale.toLocaleString()} GNF</div></td></tr>`;}h+='</table>';if(document.getElementById('consultTable'))document.getElementById('consultTable').innerHTML=keys.length?h:'Aucun patient encore';if(document.getElementById('totalJourBox')){document.getElementById('totalJourBox').innerHTML=`<div class="jour-box">💊 TOTAL VENDUS AUJOURD'HUI : ${qteJour}</div><div class="jour-box2">💰 SOMME : ${totalJour.toLocaleString()} GNF</div>`;}}
+function renderConsultations(data){let h='<table><tr><th>Date</th><th>Patient</th><th>📝 Plainte</th><th>🔬 Examen</th><th>🩺 Diagnostic</th><th>💊 Traitement</th><th>Somme</th></tr>';let keys=Object.keys(data).reverse();let totalJour=0;let qteJour=0;let aujourdhui=new Date().toLocaleDateString();for(let k of keys){let c=data[k];let medsTxt='';let sommeTotale=0;if(c.meds){c.meds.forEach(m=>{let pr=(m.prix&&m.prix>0)?m.prix:(postesData[m.key]?.prix||0);let pt=pr*m.qte;sommeTotale+=pt;medsTxt+=`<div>• ${cleanNomMed(m.nom)} : <b>${m.qte}</b> x ${pr.toLocaleString()} = ${pt.toLocaleString()} GNF</div>`;});}if(c.date&&c.date.startsWith(aujourdhui)){totalJour+=sommeTotale;if(c.meds){c.meds.forEach(m=>{qteJour+=m.qte;});}}h+=`<tr><td>${c.date}</td><td><b>${c.patient}</b><br><small>${c.sexe||''} ${c.age||''}</small><br><small>📍 ${c.village||'-'}</small></td><td>${c.plainte||'-'}<br><small style="color:#b7791f">${c.causesAuto||''}</small></td><td>${c.examen||'-'}</td><td><b>${c.diagnostic||'-'}</b></td><td>${medsTxt||'-'}</td><td><div class="somme-box">${sommeTotale.toLocaleString()} GNF</div></td></tr>`;}h+='</table>';if(document.getElementById('consultTable'))document.getElementById('consultTable').innerHTML=keys.length?h:'Aucun patient encore';if(document.getElementById('totalJourBox')){document.getElementById('totalJourBox').innerHTML=`<div class="jour-box">💊 TOTAL VENDUS AUJOURD'HUI : ${qteJour}</div><div class="jour-box2">💰 SOMME : ${totalJour.toLocaleString()} GNF</div>`;}}
 function filterPatients(){let q=document.getElementById('searchPatient').value.toLowerCase();let filtered={};for(let k in allCons){let txt=((allCons[k].patient||'')+' '+(allCons[k].diagnostic||'')+' '+(allCons[k].plainte||'')).toLowerCase();if(txt.includes(q))filtered[k]=allCons[k];}renderConsultations(filtered);}
 function modifierPatient(key,ancienNom){let nouveau=prompt("Corrige le nom :",ancienNom);if(!nouveau)return;db.ref('consultations/'+key).update({patient:nouveau});}
 function modifierNomCarnet(ancienNom){let nouveau=prompt("Corrige le nom :",ancienNom);if(!nouveau)return;for(let k in allCons){if((allCons[k].patient||'').trim()===ancienNom.trim()){db.ref('consultations/'+k).update({patient:nouveau});}}carnetPatientChoisi=nouveau;}
 let caisseEntrees={},caisseSorties={};
 function loadCaisse(){document.getElementById('content').innerHTML=`<h3>💰 Caisse Journalière</h3><div class="caisse-menu"><button class="active" onclick="showCaissePage('caisse-jour',this)">📅 AUJOURD'HUI</button><button onclick="showCaissePage('caisse-entree',this)">💰 ENTRÉE</button><button onclick="showCaissePage('caisse-sortie',this)">💸 SORTIE</button><button onclick="showCaissePage('caisse-histo',this)">📋 HISTORIQUE</button></div><div id="caisse-jour" class="caisse-page active"><div id="caisseResumeJour"></div><div id="caisseListJour"></div></div><div id="caisse-entree" class="caisse-page"><select id="ceType"><option value="Vente médicaments">Vente médicaments</option><option value="Dettes payées">Dettes payées</option><option value="Autre entrée">Autre entrée</option></select><input id="ceMotif" placeholder="Motif"><input id="ceMontant" type="number" placeholder="Montant GNF"><button class="btn btn-green" onclick="saveCaisseEntree()">✅ ENREGISTRER ENTRÉE</button></div><div id="caisse-sortie" class="caisse-page"><select id="csType"><option value="Achat médicaments">Achat médicaments</option><option value="Dépenses Poste">Dépenses Poste</option><option value="Autre sortie">Autre sortie</option></select><input id="csMotif" placeholder="Motif"><input id="csMontant" type="number" placeholder="Montant GNF"><button class="btn btn-red" onclick="saveCaisseSortie()">✅ ENREGISTRER SORTIE</button></div><div id="caisse-histo" class="caisse-page"><div id="caisseHistoBox"></div></div>`;db.ref('caisse_entrees').on('value',s=>{caisseEntrees=s.val()||{};renderCaisse();});db.ref('caisse_sorties').on('value',s=>{caisseSorties=s.val()||{};renderCaisse();});}
 function showCaissePage(id,btn){document.querySelectorAll('.caisse-page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.caisse-menu button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
-function renderCaisse(){let auj=new Date().toLocaleDateString();let totalEntreeJour=0,totalSortieJour=0,totalEntreeAll=0,totalSortieAll=0;let hJour='<table><tr><th>Heure</th><th>Type</th><th>Motif</th><th>Montant</th></tr>';let hHisto='<table><tr><th>Date</th><th>Type</th><th>Motif</th><th>Montant</th></tr>';let all=[];for(let k in caisseEntrees){let e=caisseEntrees[k];let m=parseInt(e.montant)||0;totalEntreeAll+=m;all.push({k:k,kind:'entree',...e});if(e.date&&e.date.startsWith(auj)){totalEntreeJour+=m;hJour+=`<tr><td>${e.date}</td><td>💰 ${e.type}</td><td>${e.motif||'-'}</td><td>+ ${m.toLocaleString()} GNF</td></tr>`;}}for(let k in caisseSorties){let s=caisseSorties[k];let m=parseInt(s.montant)||0;totalSortieAll+=m;all.push({k:k,kind:'sortie',...s});if(s.date&&s.date.startsWith(auj)){totalSortieJour+=m;hJour+=`<tr><td>${s.date}</td><td>💸 ${s.type}</td><td>${s.motif||'-'}</td><td>- ${m.toLocaleString()} GNF</td></tr>`;}}hJour+='</table>';for(let o of all){let m=parseInt(o.montant)||0;hHisto+=`<tr><td>${o.date||''}</td><td>${o.type||''}</td><td>${o.motif||'-'}</td><td>${m.toLocaleString()} GNF</td></tr>`;}hHisto+='</table>';if(document.getElementById('caisseResumeJour'))document.getElementById('caisseResumeJour').innerHTML=`<div class="total-box">💰 ENTRÉE : ${totalEntreeJour.toLocaleString()} GNF | 💸 SORTIE : ${totalSortieJour.toLocaleString()} GNF | RESTE : ${(totalEntreeJour-totalSortieJour).toLocaleString()} GNF</div>`;if(document.getElementById('caisseListJour'))document.getElementById('caisseListJour').innerHTML=hJour;if(document.getElementById('caisseHistoBox'))document.getElementById('caisseHistoBox').innerHTML=hHisto;}
+function renderCaisse(){let auj=new Date().toLocaleDateString();let totalEntreeJour=0,totalSortieJour=0;let hJour='<table><tr><th>Heure</th><th>Type</th><th>Motif</th><th>Montant</th></tr>';let hHisto='<table><tr><th>Date</th><th>Type</th><th>Motif</th><th>Montant</th></tr>';let all=[];for(let k in caisseEntrees){let e=caisseEntrees[k];let m=parseInt(e.montant)||0;all.push({k:k,kind:'entree',...e});if(e.date&&e.date.startsWith(auj)){totalEntreeJour+=m;hJour+=`<tr><td>${e.date}</td><td>💰 ${e.type}</td><td>${e.motif||'-'}</td><td>+ ${m.toLocaleString()} GNF</td></tr>`;}}for(let k in caisseSorties){let s=caisseSorties[k];let m=parseInt(s.montant)||0;all.push({k:k,kind:'sortie',...s});if(s.date&&s.date.startsWith(auj)){totalSortieJour+=m;hJour+=`<tr><td>${s.date}</td><td>💸 ${s.type}</td><td>${s.motif||'-'}</td><td>- ${m.toLocaleString()} GNF</td></tr>`;}}hJour+='</table>';for(let o of all){let m=parseInt(o.montant)||0;hHisto+=`<tr><td>${o.date||''}</td><td>${o.type||''}</td><td>${o.motif||'-'}</td><td>${m.toLocaleString()} GNF</td></tr>`;}hHisto+='</table>';if(document.getElementById('caisseResumeJour'))document.getElementById('caisseResumeJour').innerHTML=`<div class="total-box">💰 ENTRÉE : ${totalEntreeJour.toLocaleString()} GNF | 💸 SORTIE : ${totalSortieJour.toLocaleString()} GNF | RESTE : ${(totalEntreeJour-totalSortieJour).toLocaleString()} GNF</div>`;if(document.getElementById('caisseListJour'))document.getElementById('caisseListJour').innerHTML=hJour;if(document.getElementById('caisseHistoBox'))document.getElementById('caisseHistoBox').innerHTML=hHisto;}
 function saveCaisseEntree(){let type=document.getElementById('ceType').value;let motif=document.getElementById('ceMotif').value;let montant=parseInt(document.getElementById('ceMontant').value)||0;if(!montant)return alert('Mets le montant');db.ref('caisse_entrees').push({type:type,motif:motif,montant:montant,date:new Date().toLocaleString()});alert('✅ Entrée enregistrée');}
 function saveCaisseSortie(){let type=document.getElementById('csType').value;let motif=document.getElementById('csMotif').value;let montant=parseInt(document.getElementById('csMontant').value)||0;if(!montant)return alert('Mets le montant');db.ref('caisse_sorties').push({type:type,motif:motif,montant:montant,date:new Date().toLocaleString()});alert('✅ Sortie enregistrée');}
-function deleteCaisse(kind,k){if(kind==='entree')db.ref('caisse_entrees/'+k).remove();else db.ref('caisse_sorties/'+k).remove();}
 let rapportMois=new Date().toISOString().slice(0,7);
-function loadRapport(){
-document.getElementById('content').innerHTML=`<h3>📊 Rapport du Mois - Détaillé</h3>
-<button class="btn btn-blue" onclick="startScanRapport()">📷 SCANNER UN RAPPORT IMPRIMÉ</button>
-<div id="qr-reader-rapport" style="display:none;margin-top:8px"></div>
-<button class="btn btn-red" id="btnStopScanRapport" style="display:none" onclick="stopScanRapport()">❌ FERMER CAMERA</button>
-<input id="rapportMoisInput" type="month" value="${rapportMois}" onchange="rapportMois=this.value; renderRapport();">
-<button class="btn btn-blue" onclick="renderRapport()">🔄 ACTUALISER</button>
-<div id="rapportBox">Chargement...</div>`;
-renderRapport();
-}
+function loadRapport(){document.getElementById('content').innerHTML=`<h3>📊 Rapport du Mois - Détaillé</h3><button class="btn btn-blue" onclick="startScanRapport()">📷 SCANNER UN RAPPORT IMPRIMÉ</button><div id="qr-reader-rapport" style="display:none;margin-top:8px"></div><button class="btn btn-red" id="btnStopScanRapport" style="display:none" onclick="stopScanRapport()">❌ FERMER CAMERA</button><input id="rapportMoisInput" type="month" value="${rapportMois}" onchange="rapportMois=this.value; renderRapport();"><button class="btn btn-blue" onclick="renderRapport()">🔄 ACTUALISER</button><div id="rapportBox">Chargement...</div>`;renderRapport();}
 function isInMois(dateStr,mois){if(!dateStr)return false;let p=dateStr.split(' ')[0].split('/');if(p.length!==3)return false;return (p[2]+'-'+p[1].padStart(2,'0'))===mois;}
 let qrScannerRapport=null;
-function startScanRapport(){
-let el=document.getElementById('qr-reader-rapport');if(!el)return;
-el.style.display='block';document.getElementById('btnStopScanRapport').style.display='block';
-qrScannerRapport=new Html5Qrcode("qr-reader-rapport");
-qrScannerRapport.start({facingMode:"environment"},{fps:10,qrbox:250},(texte)=>{
-let parts=texte.split('|');let moisScanne=parts[1]||'';
-stopScanRapport();
-if(moisScanne){rapportMois=moisScanne;let inp=document.getElementById('rapportMoisInput');if(inp)inp.value=moisScanne;renderRapport();alert('✅ Rapport du mois '+moisScanne+' affiché');}
-else alert('QR Rapport : '+texte);
-},()=>{});
-}
+function startScanRapport(){let el=document.getElementById('qr-reader-rapport');if(!el)return;el.style.display='block';document.getElementById('btnStopScanRapport').style.display='block';qrScannerRapport=new Html5Qrcode("qr-reader-rapport");qrScannerRapport.start({facingMode:"environment"},{fps:10,qrbox:250},(texte)=>{let parts=texte.split('|');let moisScanne=parts[1]||'';stopScanRapport();if(moisScanne){rapportMois=moisScanne;let inp=document.getElementById('rapportMoisInput');if(inp)inp.value=moisScanne;renderRapport();alert('✅ Rapport du mois '+moisScanne+' affiché');}else alert('QR Rapport : '+texte);},()=>{});}
 function stopScanRapport(){if(qrScannerRapport){qrScannerRapport.stop().then(()=>{qrScannerRapport.clear();qrScannerRapport=null;});}let el=document.getElementById('qr-reader-rapport');if(el)el.style.display='none';let b=document.getElementById('btnStopScanRapport');if(b)b.style.display='none';}
 function renderRapport(){
 let mois=rapportMois;
@@ -219,7 +191,7 @@ if(texte.includes('hypertension')||texte.includes('tension')){maladies['Hyperten
 if(texte.includes('anémie')||texte.includes('anemie')){maladies['Anémie']=(maladies['Anémie']||0)+1;trouve=true;}
 if(texte.includes('peau')||texte.includes('gale')||texte.includes('mycose')){maladies['Maladie de Peau']=(maladies['Maladie de Peau']||0)+1;trouve=true;}
 if(!trouve){maladies['Autres / Non classé']=(maladies['Autres / Non classé']||0)+1;}
-if(c.meds)c.meds.forEach(m=>{let q=parseInt(m.qte)||0;let pr=m.prix||0;qteMeds+=q;sommeMeds+=pr*q;medsUtilises[m.nom]=(medsUtilises[m.nom]||0)+q;});
+if(c.meds)c.meds.forEach(m=>{let q=parseInt(m.qte)||0;let pr=m.prix||0;qteMeds+=q;sommeMeds+=pr*q;let nomPropre=cleanNomMed(m.nom||'');medsUtilises[nomPropre]=(medsUtilises[nomPropre]||0)+q;});
 }
 let totalEntreeMois=0,totalSortieMois=0;
 for(let k in entrees){if(isInMois(entrees[k].date,mois))totalEntreeMois+=parseInt(entrees[k].montant)||0;}
@@ -233,7 +205,7 @@ let box=document.getElementById('rapportBox');if(!box)return;
 box.innerHTML=`
 <div class="rapport-big">📊 RAPPORT DU MOIS : ${mois}</div>
 <div class="rapport-card"><h4>👥 PATIENTS</h4>Total Patients : <b>${nbPatients}</b><br>👨 Hommes : <b>${nbHommes}</b> | 👩 Femmes : <b>${nbFemmes}</b><br>👶 Enfants moins de 5 ans : <b>${nbMoins5}</b><br>🧒 Enfants plus de 5 ans (5-17 ans) : <b>${nbPlus5}</b><br>🧑 Adultes (18 ans +) : <b>${nbAdultes}</b></div>
-<div class="rapport-card"><h4>🩺 MALADIES DU MOIS</h4><table><tr><th>Maladie</th><th>Nombre</th></tr>${htmlMaladies||'<tr><td>Aucune</td><td>0</td></tr>'}</table><small>Un patient peut avoir 2 maladies comptées, ex: Palu + Gastrique</small></div>
+<div class="rapport-card"><h4>🩺 MALADIES DU MOIS</h4><table><tr><th>Maladie</th><th>Nombre</th></tr>${htmlMaladies||'<tr><td>Aucune</td><td>0</td></tr>'}</table></div>
 <div class="rapport-card"><h4>💊 MÉDICAMENTS UTILISÉS</h4>Total médicaments sortis : <b>${qteMeds}</b><br><table><tr><th>Médicament</th><th>Quantité</th></tr>${htmlMeds||'<tr><td>Aucun</td><td>0</td></tr>'}</table></div>
 <div class="rapport-card"><h4>💰 ARGENT DU MOIS</h4>💰 Somme médicaments vendus : <b>${sommeMeds.toLocaleString()} GNF</b><br>💰 Total Entrées Caisse : <b>${totalEntreeMois.toLocaleString()} GNF</b><br>💸 Total Sorties Caisse : <b>${totalSortieMois.toLocaleString()} GNF</b><br>✅ Reste en Caisse : <b>${(totalEntreeMois-totalSortieMois).toLocaleString()} GNF</b></div>
 <div class="rapport-card"><h4>📒 DETTES DU MOIS</h4>✅ Dettes Payées : <b>${nbDettesPaye}</b> personnes = <b>${sommeDettesPaye.toLocaleString()} GNF</b><br>❌ Dettes Non Payées : <b>${nbDettesNonPaye}</b> personnes = <b>${sommeDettesNonPaye.toLocaleString()} GNF</b><br>🔴 Reste à payer : <b>${sommeResteDettes.toLocaleString()} GNF</b></div>
@@ -259,202 +231,25 @@ function saveDette(){let n=document.getElementById('dNom').value,m=document.getE
 function deleteDette(k){db.ref('dettes_paye/'+k).remove();}
 function saveDetteNonPaye(){let n=document.getElementById('dnNom').value.trim();let tot=parseInt(document.getElementById('dnTotal').value)||0;let pay=parseInt(document.getElementById('dnPaye').value)||0;if(!n||!tot)return alert('Mets Nom + Total');db.ref('dettes_non_paye').push({nom:n,total:tot,paye:pay,reste:tot-pay,date:new Date().toLocaleString()});}
 function deleteDetteNonPaye(k){db.ref('dettes_non_paye/'+k).remove();}
-function marquerDettePaye(k){let d=dettesNonPayeData[k];if(!d)return;db.ref('dettes_paye').push({nom:d.nom,montant:d.total,date:new Date().toLocaleString()});db.ref('dettes_non_paye/'+k).remove();}
-function payerDette(k){
-let d=dettesNonPayeData[k]; if(!d) return;
-let reste=parseInt(d.reste); if(isNaN(reste)) reste=(parseInt(d.total)||0)-(parseInt(d.paye)||0);
-let montant=prompt(d.nom+" doit encore "+reste.toLocaleString()+" GNF.\nCombien il paye maintenant ?","");
-if(!montant) return;
-montant=parseInt(montant)||0;
-if(montant<=0) return alert('Mets un montant');
-if(montant>reste) montant=reste;
-let nouveauPaye=(parseInt(d.paye)||0)+montant;
-let nouveauReste=(parseInt(d.total)||0)-nouveauPaye;
-if(nouveauReste<=0){
-  if(!confirm(d.nom+" a tout payé "+(parseInt(d.total)||0).toLocaleString()+" GNF ?\nOn l'envoie dans Dettes Payées ?")) return;
-  db.ref('dettes_paye').push({nom:d.nom,montant:d.total,date:new Date().toLocaleString()});
-  db.ref('dettes_non_paye/'+k).remove();
-  db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette payée - '+d.nom,montant:d.total,date:new Date().toLocaleString()});
-  alert('✅ '+d.nom+' a tout payé. Parti dans Dettes Payées !');
-} else {
-  db.ref('dettes_non_paye/'+k).update({paye:nouveauPaye,reste:nouveauReste});
-  db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette partielle - '+d.nom,montant:montant,date:new Date().toLocaleString()});
-  alert('✅ '+montant.toLocaleString()+' GNF reçu.\nIl reste '+nouveauReste.toLocaleString()+' GNF pour '+d.nom);
-}
-}
-function payerToutDette(k){
-let d=dettesNonPayeData[k]; if(!d) return;
-let reste=parseInt(d.reste); if(isNaN(reste)) reste=(parseInt(d.total)||0)-(parseInt(d.paye)||0);
-if(!confirm(d.nom+" paye tout son reste : "+reste.toLocaleString()+" GNF ?\nÇa va partir dans Dettes Payées.")) return;
-db.ref('dettes_paye').push({nom:d.nom,montant:d.total,date:new Date().toLocaleString()});
-db.ref('dettes_non_paye/'+k).remove();
-db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette payée - '+d.nom,montant:d.total,date:new Date().toLocaleString()});
-alert('✅ '+d.nom+' a tout payé. Parti dans Dettes Payées !');
-}
+function payerDette(k){let d=dettesNonPayeData[k];if(!d)return;let reste=parseInt(d.reste);if(isNaN(reste))reste=(parseInt(d.total)||0)-(parseInt(d.paye)||0);let montant=prompt(d.nom+" doit encore "+reste.toLocaleString()+" GNF.\nCombien il paye maintenant ?","");if(!montant)return;montant=parseInt(montant)||0;if(montant<=0)return alert('Mets un montant');if(montant>reste)montant=reste;let nouveauPaye=(parseInt(d.paye)||0)+montant;let nouveauReste=(parseInt(d.total)||0)-nouveauPaye;if(nouveauReste<=0){if(!confirm(d.nom+" a tout payé "+(parseInt(d.total)||0).toLocaleString()+" GNF ?\nOn l'envoie dans Dettes Payées ?"))return;db.ref('dettes_paye').push({nom:d.nom,montant:d.total,date:new Date().toLocaleString()});db.ref('dettes_non_paye/'+k).remove();db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette payée - '+d.nom,montant:d.total,date:new Date().toLocaleString()});alert('✅ '+d.nom+' a tout payé. Parti dans Dettes Payées !');}else{db.ref('dettes_non_paye/'+k).update({paye:nouveauPaye,reste:nouveauReste});db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette partielle - '+d.nom,montant:montant,date:new Date().toLocaleString()});alert('✅ '+montant.toLocaleString()+' GNF reçu.\nIl reste '+nouveauReste.toLocaleString()+' GNF pour '+d.nom);}}
+function payerToutDette(k){let d=dettesNonPayeData[k];if(!d)return;let reste=parseInt(d.reste);if(isNaN(reste))reste=(parseInt(d.total)||0)-(parseInt(d.paye)||0);if(!confirm(d.nom+" paye tout son reste : "+reste.toLocaleString()+" GNF ?\nÇa va partir dans Dettes Payées."))return;db.ref('dettes_paye').push({nom:d.nom,montant:d.total,date:new Date().toLocaleString()});db.ref('dettes_non_paye/'+k).remove();db.ref('caisse_entrees').push({type:'Dettes payées',motif:'Dette payée - '+d.nom,montant:d.total,date:new Date().toLocaleString()});alert('✅ '+d.nom+' a tout payé. Parti dans Dettes Payées !');}
 let achatsData={};let commandesData={};
-function loadAchats(){
-  document.getElementById('content').innerHTML=`<h3>🛒 Achats / Fournisseur</h3>
-  <div class="section" style="background:#fff3cd;border:2px solid #ff9800">
-  <b>⚠️ MÉDICAMENTS QUI MANQUENT - VENU TOUT SEUL DU STOCK</b>
-  <p style="font-size:13px">Quand Stock = 🔴 RUPTURE ou 🟠 ALERTE, ça apparaît ici tout seul.</p>
-  <div id="commandesAutoList">Chargement...</div>
-  <div id="commandesEnAttenteList"></div>
-  </div>
-  <div class="section"><b>🛒 Nouvel Achat Manuel</b>
-  <input id="aFournisseur" placeholder="Fournisseur">
-  <select id="aMed"><option value="">Choisir médicament...</option></select>
-  <input id="aQte" type="number" placeholder="Quantité">
-  <input id="aPrixAchat" type="number" placeholder="Prix achat">
-  <input id="aPrixVente" type="number" placeholder="Prix vente">
-  <input id="aDateExpire" type="date">
-  <button class="btn btn-green" onclick="saveAchat()">✅ ENREGISTRER ACHAT</button>
-  </div>
-  <div id="aList"></div>`;
-  db.ref('postes').on('value',snap=>{
-    postesData=snap.val()||{};
-    let sel=document.getElementById('aMed');
-    if(sel){let h='<option value="">Choisir...</option>';for(let k in postesData)h+=`<option value="${k}">${postesData[k].nom}</option>`;sel.innerHTML=h;}
-    afficherManquantsAuto();
-  });
-  db.ref('achats_fournisseur').on('value',s=>{achatsData=s.val()||{};renderAchats();});
-  db.ref('commandes_auto').on('value',s=>{commandesData=s.val()||{};renderCommandesEnAttente();});
-}
-function afficherManquantsAuto(){
-  let el=document.getElementById('commandesAutoList'); if(!el) return;
-  let html='<table><tr><th>Médicament qui manque</th><th>Il me reste</th><th>À commander</th><th>Prix 1 pièce</th><th></th></tr>';
-  let nb=0;
-  for(let k in postesData){
-    let q=postesData[k].quantite||0;
-    let seuil=postesData[k].seuil; if(seuil===undefined||seuil==='') seuil=5;
-    if(q<=seuil){
-      nb++;
-      let prixActuel=postesData[k].prix||0;
-      html+=`<tr><td><b>${postesData[k].nom}</b><br><small>${q===0?'🔴 RUPTURE':'🟠 ALERTE'}</small></td>
-      <td><b>${q}</b></td>
-      <td><input id="qte_cmd_${k}" type="number" value="20" style="width:80px;padding:10px;text-align:center;font-weight:bold;border:2px solid #1877f2;border-radius:8px;background:#fff"></td>
-      <td><input id="prix_cmd_${k}" type="number" value="${prixActuel}" style="width:100px;padding:10px;text-align:center;font-weight:bold;border:2px solid #1877f2;border-radius:8px;background:#fff"> GNF</td>
-      <td><button class="btn btn-green" style="padding:8px" onclick="commanderUnSeul('${k}')">🛒 COMMANDER</button></td></tr>`;
-    }
-  }
-  html+='</table>';
-  if(nb===0) el.innerHTML='<p style="text-align:center;color:#2e7d32;font-weight:bold">✅ Rien ne manque. Tout est OK.</p>';
-  else el.innerHTML=html;
-}
-function commanderUnSeul(k){
-  let nom=postesData[k]?.nom||k;
-  let qteInput=document.getElementById('qte_cmd_'+k);
-  let prixInput=document.getElementById('prix_cmd_'+k);
-  let qte=qteInput?parseInt(qteInput.value)||0:20;
-  let prix=prixInput?parseInt(prixInput.value)||0:0;
-  if(qte<=0){alert('Mets la quantité à commander');return;}
-  if(prix<=0){alert('Mets le prix du jour');return;}
-  if(!confirm('Commander '+nom+' x'+qte+' à '+prix.toLocaleString()+' GNF / pièce ?\nTotal = '+(qte*prix).toLocaleString()+' GNF')) return;
-  db.ref('commandes_auto').push({items:[{key:k,nom:nom,qte:qte,prix:prix}],statut:'En attente',date:new Date().toLocaleString(),fournisseur:'Fournisseur'});
-  alert('🛒 Commande créée : '+nom+' x'+qte+' à '+prix.toLocaleString()+' GNF');
-}
-function renderCommandesEnAttente(){
-  let el=document.getElementById('commandesEnAttenteList'); if(!el) return;
-  let keys=Object.keys(commandesData).reverse().filter(k=>commandesData[k].statut==='En attente');
-  if(keys.length===0){el.innerHTML='';return;}
-  let h='<h4>📦 Commandes en attente - Fournisseur pas encore arrivé</h4>';
-  for(let k of keys){
-    let c=commandesData[k];
-    let lignes=(c.items||[]).map(it=>`• ${it.nom} x${it.qte} à ${(it.prix||0).toLocaleString()} GNF`).join('<br>');
-    h+=`<div class="section" style="background:#e3f2fd"><b>🛒 ${c.date}</b><br>${lignes}<br><button class="btn btn-green" onclick="recevoirCommande('${k}')">✅ FOURNISSEUR ARRIVÉ - CONFIRMER + METTRE DANS STOCK</button></div>`;
-  }
-  el.innerHTML=h;
-}
-function recevoirCommande(k){
-  let c=commandesData[k]; if(!c||c.statut!=='En attente') return;
-  if(!confirm('Le fournisseur est arrivé ? On ajoute tout dans le Stock ?')) return;
-  (c.items||[]).forEach(it=>{
-    let cur=postesData[it.key]?.quantite||0;
-    db.ref('postes/'+it.key+'/quantite').set(cur+it.qte);
-    if(it.prix) db.ref('postes/'+it.key+'/prix').set(it.prix);
-  });
-  db.ref('commandes_auto/'+k+'/statut').set('Reçu');
-  alert('✅ Reçu ! Stock mis à jour tout seul');
-}
-function genererCommandeAuto(){for(let k in postesData){let q=postesData[k].quantite||0;let seuil=postesData[k].seuil; if(seuil===undefined||seuil==='') seuil=5;if(q<=seuil) commanderUnSeul(k);}}
-function renderCommandesAuto(){afficherManquantsAuto();renderCommandesEnAttente();}
-function envoyerCommandes(){genererCommandeAuto();}
-function fillAchatSelect(){}
-function saveAchat(){let four=document.getElementById('aFournisseur').value.trim();let medKey=document.getElementById('aMed').value;let qte=parseInt(document.getElementById('aQte').value)||0;let prixAchat=parseInt(document.getElementById('aPrixAchat').value)||0;let prixVente=parseInt(document.getElementById('aPrixVente').value)||0;let dateExp=document.getElementById('aDateExpire').value||'';if(!four||!medKey||!qte)return alert('Remplis tout');let medNom=postesData[medKey]?.nom||medKey;db.ref('achats_fournisseur').push({fournisseur:four,medNom:medNom,qte:qte,prixAchat:prixAchat,total:qte*prixAchat,date:new Date().toLocaleString()});let cur=postesData[medKey]?.quantite||0;let upd={quantite:cur+qte};if(prixVente)upd.prix=prixVente;if(dateExp)upd.expiration=dateExp;db.ref('postes/'+medKey).update(upd);alert('✅ Achat enregistré');}
+function loadAchats(){document.getElementById('content').innerHTML=`<h3>🛒 Achats / Fournisseur</h3><div class="section" style="background:#fff3cd;border:2px solid #ff9800"><b>⚠️ MÉDICAMENTS QUI MANQUENT - VENU TOUT SEUL DU STOCK</b><p style="font-size:13px">Quand Stock = 🔴 RUPTURE ou 🟠 ALERTE, ça apparaît ici tout seul.</p><div id="commandesAutoList">Chargement...</div><div id="commandesEnAttenteList"></div></div><div class="section"><b>🛒 Nouvel Achat Manuel</b><input id="aFournisseur" placeholder="Fournisseur"><select id="aMed"><option value="">Choisir médicament...</option></select><input id="aQte" type="number" placeholder="Quantité"><input id="aPrixAchat" type="number" placeholder="Prix achat"><input id="aPrixVente" type="number" placeholder="Prix vente"><input id="aDateExpire" type="date"><button class="btn btn-green" onclick="saveAchat()">✅ ENREGISTRER ACHAT</button></div><div id="aList"></div>`;db.ref('postes').on('value',snap=>{postesData=snap.val()||{};let sel=document.getElementById('aMed');if(sel){let h='<option value="">Choisir...</option>';for(let k in postesData)h+=`<option value="${k}">${cleanNomMed(postesData[k].nom)}</option>`;sel.innerHTML=h;}afficherManquantsAuto();});db.ref('achats_fournisseur').on('value',s=>{achatsData=s.val()||{};renderAchats();});db.ref('commandes_auto').on('value',s=>{commandesData=s.val()||{};renderCommandesEnAttente();});}
+function afficherManquantsAuto(){let el=document.getElementById('commandesAutoList');if(!el)return;let html='<table><tr><th>Médicament qui manque</th><th>Il me reste</th><th>À commander</th><th>Prix 1 pièce</th><th></th></tr>';let nb=0;for(let k in postesData){let q=postesData[k].quantite||0;let seuil=postesData[k].seuil;if(seuil===undefined||seuil==='')seuil=5;if(q<=seuil){nb++;let prixActuel=postesData[k].prix||0;html+=`<tr><td><b>${cleanNomMed(postesData[k].nom)}</b><br><small>${q===0?'🔴 RUPTURE':'🟠 ALERTE'}</small></td><td><b>${q}</b></td><td><input id="qte_cmd_${k}" type="number" value="20" style="width:80px;padding:10px;text-align:center;font-weight:bold;border:2px solid #1877f2;border-radius:8px;background:#fff"></td><td><input id="prix_cmd_${k}" type="number" value="${prixActuel}" style="width:100px;padding:10px;text-align:center;font-weight:bold;border:2px solid #1877f2;border-radius:8px;background:#fff"> GNF</td><td><button class="btn btn-green" style="padding:8px" onclick="commanderUnSeul('${k}')">🛒 COMMANDER</button></td></tr>`;}}html+='</table>';if(nb===0)el.innerHTML='<p style="text-align:center;color:#2e7d32;font-weight:bold">✅ Rien ne manque. Tout est OK.</p>';else el.innerHTML=html;}
+function commanderUnSeul(k){let nom=cleanNomMed(postesData[k]?.nom||k);let qteInput=document.getElementById('qte_cmd_'+k);let prixInput=document.getElementById('prix_cmd_'+k);let qte=qteInput?parseInt(qteInput.value)||0:20;let prix=prixInput?parseInt(prixInput.value)||0:0;if(qte<=0){alert('Mets la quantité à commander');return;}if(prix<=0){alert('Mets le prix du jour');return;}if(!confirm('Commander '+nom+' x'+qte+' à '+prix.toLocaleString()+' GNF / pièce ?\nTotal = '+(qte*prix).toLocaleString()+' GNF'))return;db.ref('commandes_auto').push({items:[{key:k,nom:nom,qte:qte,prix:prix}],statut:'En attente',date:new Date().toLocaleString(),fournisseur:'Fournisseur'});alert('🛒 Commande créée : '+nom+' x'+qte+' à '+prix.toLocaleString()+' GNF');}
+function renderCommandesEnAttente(){let el=document.getElementById('commandesEnAttenteList');if(!el)return;let keys=Object.keys(commandesData).reverse().filter(k=>commandesData[k].statut==='En attente');if(keys.length===0){el.innerHTML='';return;}let h='<h4>📦 Commandes en attente</h4>';for(let k of keys){let c=commandesData[k];let lignes=(c.items||[]).map(it=>`• ${it.nom} x${it.qte} à ${(it.prix||0).toLocaleString()} GNF`).join('<br>');h+=`<div class="section" style="background:#e3f2fd"><b>🛒 ${c.date}</b><br>${lignes}<br><button class="btn btn-green" onclick="recevoirCommande('${k}')">✅ FOURNISSEUR ARRIVÉ - CONFIRMER + METTRE DANS STOCK</button></div>`;}el.innerHTML=h;}
+function recevoirCommande(k){let c=commandesData[k];if(!c||c.statut!=='En attente')return;if(!confirm('Le fournisseur est arrivé ? On ajoute tout dans le Stock ?'))return;(c.items||[]).forEach(it=>{let cur=postesData[it.key]?.quantite||0;db.ref('postes/'+it.key+'/quantite').set(cur+it.qte);if(it.prix)db.ref('postes/'+it.key+'/prix').set(it.prix);});db.ref('commandes_auto/'+k+'/statut').set('Reçu');alert('✅ Reçu ! Stock mis à jour tout seul');}
+function saveAchat(){let four=document.getElementById('aFournisseur').value.trim();let medKey=document.getElementById('aMed').value;let qte=parseInt(document.getElementById('aQte').value)||0;let prixAchat=parseInt(document.getElementById('aPrixAchat').value)||0;let prixVente=parseInt(document.getElementById('aPrixVente').value)||0;let dateExp=document.getElementById('aDateExpire').value||'';if(!four||!medKey||!qte)return alert('Remplis tout');let medNom=cleanNomMed(postesData[medKey]?.nom||medKey);db.ref('achats_fournisseur').push({fournisseur:four,medNom:medNom,qte:qte,prixAchat:prixAchat,total:qte*prixAchat,date:new Date().toLocaleString()});let cur=postesData[medKey]?.quantite||0;let upd={quantite:cur+qte};if(prixVente)upd.prix=prixVente;if(dateExp)upd.expiration=dateExp;db.ref('postes/'+medKey).update(upd);alert('✅ Achat enregistré');}
 function renderAchats(){let el=document.getElementById('aList');if(!el)return;let h='<table>';for(let k of Object.keys(achatsData).reverse()){let a=achatsData[k];h+=`<tr><td>${a.date}</td><td>${a.fournisseur}</td><td>${a.medNom}</td><td>${a.qte}</td><td>${a.total}</td></tr>`;}h+='</table>';el.innerHTML=h;}
 let suiviMoisActuel=new Date().toISOString().slice(0,7);let suiviData={};let suiviAuto={};
-function loadSuiviMois(){
-document.getElementById('content').innerHTML=`<h3>📅 Médicaments par Jour - Mois</h3><input id="suiviMoisInput" type="month" value="${suiviMoisActuel}" onchange="suiviMoisActuel=this.value; renderSuiviMois();"><div id="suiviBox">Chargement...</div>`;
-db.ref('postes').once('value',snap=>{postesData=snap.val()||{};renderSuiviMois();});
-db.ref('postes').on('value',snap=>{postesData=snap.val()||{};renderSuiviMois();});
-db.ref('suivi_mois').on('value',s=>{suiviData=s.val()||{};renderSuiviMois();});
-db.ref('consultations').on('value',s=>{
-  let cons=s.val()||{};suiviAuto={};
-  for(let k in cons){
-    let c=cons[k];if(!c.date)continue;
-    let parts=c.date.split(' ')[0].split('/');if(parts.length!==3)continue;
-    let jourISO=parts[2]+'-'+parts[1].padStart(2,'0')+'-'+parts[0].padStart(2,'0');
-    if(!jourISO.startsWith(suiviMoisActuel))continue;
-    let listeMeds=c.meds||c.medicaments||c.traitement||null;
-    if(Array.isArray(listeMeds)){
-      listeMeds.forEach(m=>{
-        if(!m) return;
-        let cle=m.key||m.id||null;
-        if(!cle && m.nom){for(let pk in postesData){if((postesData[pk].nom||'').toLowerCase().trim()===(m.nom||'').toLowerCase().trim()){cle=pk;break;}}}
-        if(!cle) return;
-        let keyJour=jourISO+'_'+cle;
-        suiviAuto[keyJour]=(suiviAuto[keyJour]||0)+(parseInt(m.qte)||parseInt(m.quantite)||0);
-      });
-    } else if(listeMeds && typeof listeMeds==='object'){
-      for(let cle in listeMeds){let m=listeMeds[cle];let q=(typeof m==='number')?m:(parseInt(m.qte)||parseInt(m.quantite)||0);let keyJour=jourISO+'_'+cle;suiviAuto[keyJour]=(suiviAuto[keyJour]||0)+q;}
-    }
-  }
-  renderSuiviMois();
-});
-}
-function renderSuiviMois(){
-let mois=suiviMoisActuel;let parts=mois.split('-');let annee=parseInt(parts[0]);let m=parseInt(parts[1]);let nbJours=new Date(annee,m,0).getDate();
-if(!postesData||Object.keys(postesData).length===0){if(document.getElementById('suiviBox'))document.getElementById('suiviBox').innerHTML='<p style="text-align:center">Chargement des médicaments...</p>';return;}
-let h=`<div class="total-box">📅 ${mois} - ${nbJours} jours - 👈 Fais glisser pour voir les noms</div><div class="suivi-wrap"><table class="suivi-table"><tr><th style="position:sticky;left:0;z-index:2;background:#006644;min-width:140px">Médicament</th>`;
-for(let j=1;j<=nbJours;j++)h+=`<th>${j}</th>`;
-h+=`<th>TOTAL</th></tr>`;
-for(let k in postesData){
-  let totalMed=0;
-  h+=`<tr><td class="nom-med" style="position:sticky;left:0;z-index:1">${postesData[k].nom||k}</td>`;
-  for(let j=1;j<=nbJours;j++){
-    let keyJour=mois+'-'+String(j).padStart(2,'0')+'_'+k;
-    let val=(suiviAuto[keyJour]||0)+(suiviData[keyJour]?.qte||0);
-    if(suiviData[keyJour]?.qte) val=suiviData[keyJour].qte;
-    totalMed+=val;
-    h+=`<td><input class="jour-input" value="${val||''}" onchange="saveSuiviJour('${mois}-${String(j).padStart(2,'0')}_${k}', this.value, 0)"></td>`;
-  }
-  h+=`<td class="total-cell">${totalMed}</td></tr>`;
-}
-h+='</table></div><p style="font-size:13px;text-align:center">👈 Glisse le tableau avec ton doigt pour voir tous les jours</p>';
-if(document.getElementById('suiviBox'))document.getElementById('suiviBox').innerHTML=h;
-}
+function loadSuiviMois(){document.getElementById('content').innerHTML=`<h3>📅 Médicaments par Jour - Mois</h3><input id="suiviMoisInput" type="month" value="${suiviMoisActuel}" onchange="suiviMoisActuel=this.value; renderSuiviMois();"><div id="suiviBox">Chargement...</div>`;db.ref('postes').once('value',snap=>{postesData=snap.val()||{};renderSuiviMois();});db.ref('postes').on('value',snap=>{postesData=snap.val()||{};renderSuiviMois();});db.ref('suivi_mois').on('value',s=>{suiviData=s.val()||{};renderSuiviMois();});db.ref('consultations').on('value',s=>{let cons=s.val()||{};suiviAuto={};for(let k in cons){let c=cons[k];if(!c.date)continue;let parts=c.date.split(' ')[0].split('/');if(parts.length!==3)continue;let jourISO=parts[2]+'-'+parts[1].padStart(2,'0')+'-'+parts[0].padStart(2,'0');if(!jourISO.startsWith(suiviMoisActuel))continue;let listeMeds=c.meds||c.medicaments||c.traitement||null;if(Array.isArray(listeMeds)){listeMeds.forEach(m=>{if(!m)return;let cle=m.key||m.id||null;if(!cle && m.nom){for(let pk in postesData){if((postesData[pk].nom||'').toLowerCase().trim()===(m.nom||'').toLowerCase().trim()){cle=pk;break;}}}if(!cle)return;let keyJour=jourISO+'_'+cle;suiviAuto[keyJour]=(suiviAuto[keyJour]||0)+(parseInt(m.qte)||parseInt(m.quantite)||0);});}else if(listeMeds && typeof listeMeds==='object'){for(let cle in listeMeds){let m=listeMeds[cle];let q=(typeof m==='number')?m:(parseInt(m.qte)||parseInt(m.quantite)||0);let keyJour=jourISO+'_'+cle;suiviAuto[keyJour]=(suiviAuto[keyJour]||0)+q;}}}renderSuiviMois();});}
+function renderSuiviMois(){let mois=suiviMoisActuel;let parts=mois.split('-');let annee=parseInt(parts[0]);let m=parseInt(parts[1]);let nbJours=new Date(annee,m,0).getDate();if(!postesData||Object.keys(postesData).length===0){if(document.getElementById('suiviBox'))document.getElementById('suiviBox').innerHTML='<p style="text-align:center">Chargement...</p>';return;}let h=`<div class="total-box">📅 ${mois} - ${nbJours} jours</div><div class="suivi-wrap"><table class="suivi-table"><tr><th style="position:sticky;left:0;z-index:2;background:#006644;min-width:140px">Médicament</th>`;for(let j=1;j<=nbJours;j++)h+=`<th>${j}</th>`;h+=`<th>TOTAL</th></tr>`;for(let k in postesData){let totalMed=0;h+=`<tr><td class="nom-med" style="position:sticky;left:0;z-index:1">${cleanNomMed(postesData[k].nom||k)}</td>`;for(let j=1;j<=nbJours;j++){let keyJour=mois+'-'+String(j).padStart(2,'0')+'_'+k;let val=0;if(suiviData[keyJour] && suiviData[keyJour].qte) val=suiviData[keyJour].qte;else val=suiviAuto[keyJour]||0;totalMed+=val;h+=`<td><input class="jour-input" value="${val||''}" onchange="saveSuiviJour('${mois}-${String(j).padStart(2,'0')}_${k}', this.value, 0)"></td>`;}h+=`<td class="total-cell">${totalMed}</td></tr>`;}h+='</table></div><p style="font-size:13px;text-align:center">👈 Glisse avec ton doigt pour voir tous les jours</p>';if(document.getElementById('suiviBox'))document.getElementById('suiviBox').innerHTML=h;}
 function saveSuiviJour(key,val,valAuto){let qTotal=parseInt(val)||0;if(qTotal===0)db.ref('suivi_mois/'+key).remove();else db.ref('suivi_mois/'+key).set({qte:qTotal});}
-let qrScanner=null;
-let qrScannerCarnet=null;
+let qrScanner=null;let qrScannerCarnet=null;
 function startScanPatient(){let el=document.getElementById('qr-reader');if(!el)return;el.style.display='block';document.getElementById('btnStopScan').style.display='block';qrScanner=new Html5Qrcode("qr-reader");qrScanner.start({facingMode:"environment"},{fps:10,qrbox:250},(texte)=>{let parts=texte.split('|');if(document.getElementById('patientName'))document.getElementById('patientName').value=parts[0]||texte;alert('✅ Patient scanné');stopScanPatient();},()=>{});}
 function stopScanPatient(){if(qrScanner){qrScanner.stop().then(()=>{qrScanner.clear();qrScanner=null;});}let el=document.getElementById('qr-reader');if(el)el.style.display='none';let b=document.getElementById('btnStopScan');if(b)b.style.display='none';}
-function startScanCarnet(){
-let el=document.getElementById('qr-reader-carnet');if(!el)return;
-el.style.display='block';let btn=document.getElementById('btnStopScanCarnet');if(btn)btn.style.display='block';
-qrScannerCarnet=new Html5Qrcode("qr-reader-carnet");
-qrScannerCarnet.start({facingMode:"environment"},{fps:10,qrbox:250},(texte)=>{
-let nom=texte.split('|')[0]||texte;
-alert('✅ Patient trouvé : '+nom);
-stopScanCarnet();
-carnetPatientChoisi=nom;
-renderCarnetFiche(nom);
-setTimeout(()=>{let f=document.getElementById('carnetFiche');if(f)f.scrollIntoView({behavior:'smooth'});},300);
-},()=>{});
-}
-function stopScanCarnet(){
-if(qrScannerCarnet){qrScannerCarnet.stop().then(()=>{qrScannerCarnet.clear();qrScannerCarnet=null;});}
-let el=document.getElementById('qr-reader-carnet');if(el)el.style.display='none';
-let btn=document.getElementById('btnStopScanCarnet');if(btn)btn.style.display='none';
-}
+function startScanCarnet(){let el=document.getElementById('qr-reader-carnet');if(!el)return;el.style.display='block';let btn=document.getElementById('btnStopScanCarnet');if(btn)btn.style.display='block';qrScannerCarnet=new Html5Qrcode("qr-reader-carnet");qrScannerCarnet.start({facingMode:"environment"},{fps:10,qrbox:250},(texte)=>{let nom=texte.split('|')[0]||texte;alert('✅ Patient trouvé : '+nom);stopScanCarnet();carnetPatientChoisi=nom;renderCarnetFiche(nom);setTimeout(()=>{let f=document.getElementById('carnetFiche');if(f)f.scrollIntoView({behavior:'smooth'});},300);},()=>{});}
+function stopScanCarnet(){if(qrScannerCarnet){qrScannerCarnet.stop().then(()=>{qrScannerCarnet.clear();qrScannerCarnet=null;});}let el=document.getElementById('qr-reader-carnet');if(el)el.style.display='none';let btn=document.getElementById('btnStopScanCarnet');if(btn)btn.style.display='none';}
 </script>
 </body>
 </html>
